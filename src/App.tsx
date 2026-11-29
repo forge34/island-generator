@@ -9,6 +9,8 @@ import {
 } from 'react';
 import { ControlPanel } from './components/ControlPanel';
 import { IslandCanvas } from './components/IslandCanvas';
+import { FullscreenHud } from './components/three/FullscreenHud';
+import { useFullscreen } from './hooks/useFullscreen';
 import { readHash, writeHash } from './hooks/useHashState';
 import { useIsland } from './hooks/useIsland';
 import { randomSeedString } from './terrain/noise';
@@ -33,6 +35,8 @@ export function App() {
   const [view, setView] = useState<ViewMode>(initialHash?.view ?? '2d');
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const fullscreen = useFullscreen(sceneRef, view === '3d');
 
   useEffect(() => {
     if (seedInput === seed) return;
@@ -106,15 +110,27 @@ export function App() {
           onRandomize={handleRandomize}
           onGenerate={commitSeed}
           onDownload={handleDownload}
+          onFullscreen={fullscreen.toggle}
         />
         <figure className={`canvas-wrap${view === '3d' ? ' is-3d' : ''}`}>
           {view === '2d' ? (
             <IslandCanvas island={island} canvasRef={canvasRef} />
           ) : (
-            <div className="viewport">
+            <div
+              ref={sceneRef}
+              className={`viewport${fullscreen.isFullscreen ? ' is-fullscreen' : ''}`}
+            >
               <Suspense fallback={<div className="viewport-loading">Loading 3D…</div>}>
                 <Scene3D island={island} />
               </Suspense>
+              {fullscreen.isFullscreen && (
+                <FullscreenHud
+                  seed={String(island.seed)}
+                  seaLevel={seaLevel}
+                  onSeaLevelChange={setSeaLevel}
+                  onExit={fullscreen.exit}
+                />
+              )}
             </div>
           )}
         </figure>

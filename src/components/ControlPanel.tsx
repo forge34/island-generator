@@ -16,6 +16,7 @@ interface ControlPanelProps {
   onRandomize: () => void;
   onGenerate: () => void;
   onDownload: () => void;
+  onFullscreen: () => void;
 }
 
 export function ControlPanel({
@@ -32,6 +33,7 @@ export function ControlPanel({
   onRandomize,
   onGenerate,
   onDownload,
+  onFullscreen,
 }: ControlPanelProps) {
   const seaPercent = Math.round(seaLevel * 100);
 
@@ -98,7 +100,12 @@ export function ControlPanel({
       </div>
 
       {view === '3d' && (
-        <p className="hint">Orbit: drag · Pan: WASD · Zoom: scroll</p>
+        <>
+          <button type="button" className="fullscreen-button" onClick={onFullscreen}>
+            Fullscreen (F)
+          </button>
+          <p className="hint">Orbit: drag · Pan: WASD · Zoom: scroll</p>
+        </>
       )}
 
       <StatusBar text={status} />

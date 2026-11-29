@@ -1,0 +1,15 @@
+{
+  "name": "island-generator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A procedural island generator built with Vite and Canvas 2D.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
+  }
+}

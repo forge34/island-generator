@@ -8,7 +8,13 @@ interface OrbitLike {
   update: () => void;
 }
 
+/** Pan speed in units/second at the reference camera distance. Keeping it
+ * proportional to view distance makes ground tracking feel the same whether
+ * the camera is close or pulled back for a wide view. */
 const PAN_SPEED = 30;
+const PAN_REFERENCE_DISTANCE = WORLD_SIZE * 0.88;
+const MIN_PAN_SPEED = 12;
+const MAX_PAN_SPEED = 70;
 const SPRINT_MULTIPLIER = 2.2;
 const PAN_BOUNDS = WORLD_SIZE * 0.5;
 
@@ -70,7 +76,13 @@ export function CameraRig() {
     if (advance === 0 && strafe === 0) return;
 
     const sprint = keys.has('ShiftLeft') || keys.has('ShiftRight');
-    const distance = PAN_SPEED * (sprint ? SPRINT_MULTIPLIER : 1) * Math.min(delta, 0.1);
+    const viewDistance = camera.position.distanceTo(controls.target);
+    const panSpeed = THREE.MathUtils.clamp(
+      PAN_SPEED * (viewDistance / PAN_REFERENCE_DISTANCE),
+      MIN_PAN_SPEED,
+      MAX_PAN_SPEED,
+    );
+    const distance = panSpeed * (sprint ? SPRINT_MULTIPLIER : 1) * Math.min(delta, 0.1);
 
     camera.getWorldDirection(forward.current);
     forward.current.y = 0;

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
 import { Sky } from '@react-three/drei';
 import * as THREE from 'three';
-import { WORLD_SIZE } from '../../renderers/three/constants';
+import { FOG_COLOR, FOG_FAR, FOG_NEAR, WORLD_SIZE } from '../../renderers/three/constants';
 
 const SUN_DIRECTION = new THREE.Vector3(0.6, 0.78, 0.32).normalize();
 
@@ -22,7 +22,7 @@ function SkyEnvironment() {
       side: THREE.BackSide,
       uniforms: {
         uZenith: { value: new THREE.Color('#4a86c8') },
-        uHorizon: { value: new THREE.Color('#d3e2ec') },
+        uHorizon: { value: new THREE.Color(FOG_COLOR) },
         uSun: { value: SUN_DIRECTION.clone() },
       },
       vertexShader: `
@@ -81,8 +81,8 @@ export function Lighting({ shadowMapSize }: LightingProps) {
 
   return (
     <>
-      <color attach="background" args={['#d3e2ec']} />
-      <fog attach="fog" args={['#d3e2ec', WORLD_SIZE * 1.5, WORLD_SIZE * 3.8]} />
+      <color attach="background" args={[FOG_COLOR]} />
+      <fog attach="fog" args={[FOG_COLOR, FOG_NEAR, FOG_FAR]} />
 
       <Sky
         sunPosition={[0.7, 0.3, 1]}

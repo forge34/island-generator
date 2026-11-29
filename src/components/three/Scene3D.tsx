@@ -51,7 +51,7 @@ export function Scene3D({ island, quality = DEFAULT_QUALITY }: Scene3DProps) {
         fov: CAMERA_FOV,
         near: CAMERA_NEAR,
         far: CAMERA_FAR,
-        position: [WORLD_SIZE * 0.46, WORLD_SIZE * 0.38, WORLD_SIZE * 0.64],
+        position: [WORLD_SIZE * 0.85, WORLD_SIZE * 0.3, WORLD_SIZE * 0.58],
       }}
       gl={{
         antialias: true,
@@ -70,9 +70,9 @@ export function Scene3D({ island, quality = DEFAULT_QUALITY }: Scene3DProps) {
         makeDefault
         enableDamping
         dampingFactor={0.08}
-        target={[0, waterY, 0]}
-        minDistance={12}
-        maxDistance={WORLD_SIZE * 1.6}
+        target={[0, waterY + 8, 0]}
+        minDistance={20}
+        maxDistance={WORLD_SIZE * 2.2}
         maxPolarAngle={Math.PI * 0.48}
       />
       <CameraRig />

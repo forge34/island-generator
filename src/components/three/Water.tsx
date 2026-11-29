@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { HEIGHT_SCALE, WORLD_SIZE } from '../../renderers/three/constants';
+import {
+  FOG_COLOR,
+  FOG_FAR,
+  FOG_NEAR,
+  HEIGHT_SCALE,
+  WATER_PLANE_SIZE,
+  WORLD_SIZE,
+} from '../../renderers/three/constants';
 import { createHeightTexture } from '../../renderers/three/heightTexture';
 import { createRippleTexture } from '../../renderers/three/textures';
 import type { Island } from '../../types';
@@ -49,13 +56,21 @@ const fragmentShader = /* glsl */ `
   uniform vec3 uShallowColor;
   uniform vec3 uFoamColor;
   uniform vec3 uSkyColor;
+  uniform float uFogNear;
+  uniform float uFogFar;
 
   varying vec3 vWorldPosition;
   varying vec3 vViewDirection;
 
   void main() {
-    vec2 mapUv = clamp(vWorldPosition.xz / uWorldSize + 0.5, 0.0, 1.0);
+    vec2 rawUv = vWorldPosition.xz / uWorldSize + 0.5;
+    vec2 mapUv = clamp(rawUv, 0.0, 1.0);
     float terrainHeight = texture2D(uHeightMap, mapUv).r;
+    // Past the island tile the clamped edge height would otherwise keep the
+    // water discarded and expose the dark seabed at the horizon. Treat all
+    // off-map positions as deep ocean instead.
+    float outside = max(max(-rawUv.x, rawUv.x - 1.0), max(-rawUv.y, rawUv.y - 1.0));
+    terrainHeight = mix(terrainHeight, -0.5, step(0.0, outside));
     float depth = uSeaLevel - terrainHeight;
     if (depth < -0.004) discard;
 
@@ -80,12 +95,16 @@ const fragmentShader = /* glsl */ `
     color = mix(color, uFoamColor, foam * 0.8);
 
     float distanceToCamera = length(cameraPosition - vWorldPosition);
-    float fogFactor = smoothstep(uWorldSize * 1.5, uWorldSize * 3.8, distanceToCamera);
+    float fogFactor = smoothstep(uFogNear, uFogFar, distanceToCamera);
     color = mix(color, uSkyColor, fogFactor);
 
-    gl_FragColor = vec4(color, mix(0.82, 0.98, fresnel));
+    // Fully fogged water becomes opaque sky colour so the horizon has no seam
+    // against the background (the dark seabed must not bleed through).
+    float alpha = mix(mix(0.82, 0.98, fresnel), 1.0, fogFactor);
+    gl_FragColor = vec4(color, alpha);
 
-    #include <tonemapping_fragment>
+    // The procedural sky/background is not tone mapped, so skip tone mapping
+    // here too: fogged water then resolves to exactly FOG_COLOR at the horizon.
     #include <colorspace_fragment>
   }
 `;
@@ -97,7 +116,7 @@ export function Water({ island }: { island: Island }) {
   const heightTexture = useMemo(() => createHeightTexture(island), [island]);
   const rippleTexture = useMemo(() => createRippleTexture(), []);
   const geometry = useMemo(() => {
-    const plane = new THREE.PlaneGeometry(WORLD_SIZE * 8, WORLD_SIZE * 8, 128, 128);
+    const plane = new THREE.PlaneGeometry(WATER_PLANE_SIZE, WATER_PLANE_SIZE, 256, 256);
     plane.rotateX(-Math.PI / 2);
     return plane;
   }, []);
@@ -113,7 +132,9 @@ export function Water({ island }: { island: Island }) {
       uDeepColor: { value: new THREE.Color('#0b3350') },
       uShallowColor: { value: new THREE.Color('#3a9ab0') },
       uFoamColor: { value: new THREE.Color('#dff3f6') },
-      uSkyColor: { value: new THREE.Color('#d3e2ec') },
+      uSkyColor: { value: new THREE.Color(FOG_COLOR) },
+      uFogNear: { value: FOG_NEAR },
+      uFogFar: { value: FOG_FAR },
     }),
     // Recreate only when the shared textures change; sea level is updated below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -152,7 +173,7 @@ export function Water({ island }: { island: Island }) {
       {/* Extends the seabed past the terrain tile so deep water never shows
           the edge of the map through its transparency. */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
-        <planeGeometry args={[WORLD_SIZE * 8, WORLD_SIZE * 8]} />
+        <planeGeometry args={[WATER_PLANE_SIZE, WATER_PLANE_SIZE]} />
         <meshStandardMaterial color="#0b2436" roughness={1} />
       </mesh>
 

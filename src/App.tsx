@@ -9,10 +9,11 @@ import {
 } from 'react';
 import { ControlPanel } from './components/ControlPanel';
 import { IslandCanvas } from './components/IslandCanvas';
+import { downloadBlob, islandToJSON, islandToRaw } from './exporters/heightmap';
 import { readHash, writeHash } from './hooks/useHashState';
 import { useIsland } from './hooks/useIsland';
 import { randomSeedString } from './terrain/noise';
-import { DEFAULT_PARAMS, DEFAULT_SEED, type IslandSize, type ViewMode } from './types';
+import { DEFAULT_PARAMS, DEFAULT_SEED, type IslandSize } from './types';
 
 // Three.js is only downloaded when the 3D view is first opened.
 const Scene3D = lazy(() =>
@@ -30,7 +31,8 @@ export function App() {
   const [seed, setSeed] = useState(() => String(initial.seed));
   const [size, setSize] = useState<IslandSize>(initial.size);
   const [seaLevel, setSeaLevel] = useState(initial.seaLevel);
-  const [view, setView] = useState<ViewMode>(initialHash?.view ?? '2d');
+  const [view, setView] = useState(initialHash?.view ?? '2d');
+  const [shading, setShading] = useState(true);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -67,6 +69,8 @@ export function App() {
     setSeed(next);
   }, []);
 
+  const fileBase = `island-${island.seed}-${island.size}`;
+
   const handleDownload = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -76,13 +80,31 @@ export function App() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `island-${island.seed}-${island.size}.png`;
+      link.download = `${fileBase}.png`;
       link.click();
       URL.revokeObjectURL(url);
     }, 'image/png');
-  }, [island.seed, island.size]);
+  }, [fileBase]);
 
-  const status = `Seed "${island.seed}" · ${island.size} × ${island.size} · ${Math.round(generationMs)} ms`;
+  const handleExportJSON = useCallback(() => {
+    downloadBlob(new Blob([islandToJSON(island)], { type: 'application/json' }), `${fileBase}.json`);
+  }, [island, fileBase]);
+
+  const handleExportRaw = useCallback(() => {
+    downloadBlob(islandToRaw(island), `${fileBase}.raw`);
+  }, [island, fileBase]);
+
+  const riverCount = useMemo(() => {
+    let count = 0;
+    for (let i = 0; i < island.rivers.length; i++) {
+      if (island.rivers[i] === 1) count++;
+    }
+    return count;
+  }, [island]);
+
+  const status =
+    `Seed "${island.seed}" · ${island.size} × ${island.size} · ` +
+    `${Math.round(generationMs)} ms · ${riverCount} river cells`;
 
   return (
     <main className="app">
@@ -97,19 +119,23 @@ export function App() {
           size={size}
           seaLevel={seaLevel}
           view={view}
+          shading={shading}
           status={status}
           canDownload={view === '2d'}
           onSeedChange={setSeedInput}
           onSizeChange={setSize}
           onSeaLevelChange={setSeaLevel}
+          onShadingChange={setShading}
           onViewChange={setView}
           onRandomize={handleRandomize}
           onGenerate={commitSeed}
           onDownload={handleDownload}
+          onExportJSON={handleExportJSON}
+          onExportRaw={handleExportRaw}
         />
         <figure className={`canvas-wrap${view === '3d' ? ' is-3d' : ''}`}>
           {view === '2d' ? (
-            <IslandCanvas island={island} canvasRef={canvasRef} />
+            <IslandCanvas island={island} canvasRef={canvasRef} shading={shading} />
           ) : (
             <div className="viewport">
               <Suspense fallback={<div className="viewport-loading">Loading 3D…</div>}>

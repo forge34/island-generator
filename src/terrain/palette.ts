@@ -3,10 +3,11 @@
  *
  * Water and land each have their own ramp so the palette still reads well when
  * the sea level slider moves: water is always scaled to the space below sea
- * level, land to the space above it.
+ * level, land to the space above it. Land colours are then nudged toward the
+ * cell's biome tint, and river cells are blended toward water.
  */
 
-import type { RGB } from '../types';
+import { BIOMES, type Biome, type Island, type RGB } from '../types';
 
 interface Stop {
   t: number;
@@ -40,8 +41,24 @@ const SEABED_STOPS: readonly Stop[] = [
   { t: 1.0, c: [198, 186, 142] }, // sand
 ];
 
+const BIOME_TINT: Record<Biome, RGB> = {
+  ocean: [8, 24, 58],
+  beach: [232, 214, 164],
+  grass: [130, 174, 104],
+  forest: [58, 110, 74],
+  desert: [214, 184, 124],
+  rock: [128, 126, 120],
+  snow: [236, 238, 242],
+};
+
+const RIVER_COLOR: RGB = [58, 140, 184];
+
 function mix(a: number, b: number, t: number): number {
   return a + (b - a) * t;
+}
+
+function mixRGB(a: RGB, b: RGB, t: number): RGB {
+  return [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
 }
 
 function sampleStops(stops: readonly Stop[], t: number): RGB {
@@ -66,16 +83,36 @@ function sampleStops(stops: readonly Stop[], t: number): RGB {
 /**
  * Colour for an elevation in [0, 1], relative to the current sea level.
  */
-export function colorForHeight(height: number, seaLevel: number): RGB {
+export function colorForHeight(
+  height: number,
+  seaLevel: number,
+  biome?: Biome,
+  river = false,
+): RGB {
   const level = seaLevel > 0 && seaLevel < 1 ? seaLevel : 0.5;
   if (height < level) {
     return sampleStops(WATER_STOPS, height / level);
   }
-  return sampleStops(LAND_STOPS, (height - level) / (1 - level));
+
+  const land = sampleStops(LAND_STOPS, (height - level) / (1 - level));
+  if (river) return mixRGB(land, RIVER_COLOR, 0.55);
+  if (!biome) return land;
+  return mixRGB(land, BIOME_TINT[biome], 0.45);
 }
 
 /** Colour for terrain below the waterline, seen through translucent water. */
 export function seabedColor(height: number, seaLevel: number): RGB {
   const level = seaLevel > 0 ? seaLevel : 0.5;
   return sampleStops(SEABED_STOPS, height / level);
+}
+
+/** Colour for one cell of a generated island. */
+export function colorAt(island: Island, index: number): RGB {
+  const biome = BIOMES[island.biomes[index] as number] ?? 'grass';
+  return colorForHeight(
+    island.heights[index] as number,
+    island.seaLevel,
+    biome,
+    island.rivers[index] === 1,
+  );
 }

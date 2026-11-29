@@ -1,4 +1,5 @@
 import { hashSeed, mulberry32 } from '../../terrain/noise';
+import { walkabilityAtWorld } from '../../terrain/walkability';
 import type { Island } from '../../types';
 import { classifyBiome, sampleMoisture, sampleSlope } from './biomes';
 import { HEIGHT_SCALE, WORLD_SIZE } from './constants';
@@ -63,7 +64,9 @@ export function generateScatter(island: Island, options: ScatterOptions = {}): S
     if (sampleSlope(island, x, z, worldSize) > 0.04) continue;
 
     const moisture = sampleMoisture(island, x, z);
-    const chance = biome === 'forest' ? 0.92 : 0.3;
+    // Keep walkable clearings open so they can actually be explored on foot.
+    const clearing = walkabilityAtWorld(x, z, worldSize, island.numericSeed);
+    const chance = (biome === 'forest' ? 0.92 : 0.3) * (1 - clearing * 0.85);
     if (random() > chance) continue;
 
     const kind: PropKind = moisture > 0.54 ? 'conifer' : 'broadleaf';
@@ -86,14 +89,15 @@ export function generateScatter(island: Island, options: ScatterOptions = {}): S
     if (biome === 'ocean') continue;
 
     const slope = sampleSlope(island, x, z, worldSize);
+    const clearing = walkabilityAtWorld(x, z, worldSize, island.numericSeed);
     const chance =
-      biome === 'rock' || slope > 0.035
+      (biome === 'rock' || slope > 0.035
         ? 0.7
         : biome === 'beach'
           ? 0.3
           : biome === 'snow'
             ? 0.25
-            : 0.1;
+            : 0.1) * (1 - clearing * 0.7);
     if (random() > chance) continue;
 
     rockItems.push({

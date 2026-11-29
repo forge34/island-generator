@@ -11,8 +11,10 @@ import {
 } from '../../renderers/three/constants';
 import { generateScatter } from '../../renderers/three/scatter';
 import {
+  DEFAULT_CAMERA_MODE,
   DEFAULT_QUALITY,
   QUALITY_SETTINGS,
+  type CameraMode,
   type Island,
   type Quality,
 } from '../../types';
@@ -27,10 +29,15 @@ import { Water } from './Water';
 interface Scene3DProps {
   island: Island;
   quality?: Quality;
+  mode?: CameraMode;
 }
 
 /** The 3D viewport: declarative scene with procedural terrain and props. */
-export function Scene3D({ island, quality = DEFAULT_QUALITY }: Scene3DProps) {
+export function Scene3D({
+  island,
+  quality = DEFAULT_QUALITY,
+  mode = DEFAULT_CAMERA_MODE,
+}: Scene3DProps) {
   const settings = QUALITY_SETTINGS[quality];
   const waterY = island.seaLevel * HEIGHT_SCALE;
 
@@ -68,6 +75,7 @@ export function Scene3D({ island, quality = DEFAULT_QUALITY }: Scene3DProps) {
 
       <OrbitControls
         makeDefault
+        enabled={mode === 'orbit'}
         enableDamping
         dampingFactor={0.08}
         target={[0, waterY + 8, 0]}
@@ -75,7 +83,7 @@ export function Scene3D({ island, quality = DEFAULT_QUALITY }: Scene3DProps) {
         maxDistance={WORLD_SIZE * 2.2}
         maxPolarAngle={Math.PI * 0.48}
       />
-      <CameraRig />
+      <CameraRig island={island} mode={mode} scatter={scatter} />
 
       {settings.postFx && <PostFX ssao={settings.ssao} />}
     </Canvas>

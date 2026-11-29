@@ -1,4 +1,11 @@
-import { ISLAND_SIZES, QUALITY_LEVELS, type IslandSize, type Quality, type ViewMode } from '../types';
+import {
+  ISLAND_SIZES,
+  QUALITY_LEVELS,
+  type CameraMode,
+  type IslandSize,
+  type Quality,
+  type ViewMode,
+} from '../types';
 import { StatusBar } from './StatusBar';
 import { ViewToggle } from './ViewToggle';
 
@@ -8,6 +15,7 @@ interface ControlPanelProps {
   seaLevel: number;
   view: ViewMode;
   quality: Quality;
+  cameraMode: CameraMode;
   status: string;
   canDownload: boolean;
   onSeedChange: (seed: string) => void;
@@ -15,6 +23,7 @@ interface ControlPanelProps {
   onSeaLevelChange: (seaLevel: number) => void;
   onViewChange: (view: ViewMode) => void;
   onQualityChange: (quality: Quality) => void;
+  onCameraModeChange: (mode: CameraMode) => void;
   onRandomize: () => void;
   onGenerate: () => void;
   onDownload: () => void;
@@ -27,6 +36,7 @@ export function ControlPanel({
   seaLevel,
   view,
   quality,
+  cameraMode,
   status,
   canDownload,
   onSeedChange,
@@ -34,6 +44,7 @@ export function ControlPanel({
   onSeaLevelChange,
   onViewChange,
   onQualityChange,
+  onCameraModeChange,
   onRandomize,
   onGenerate,
   onDownload,
@@ -121,10 +132,22 @@ export function ControlPanel({
 
       {view === '3d' && (
         <>
+          <button
+            type="button"
+            className={`mode-button${cameraMode === 'walk' ? ' active' : ''}`}
+            aria-pressed={cameraMode === 'walk'}
+            onClick={() => onCameraModeChange(cameraMode === 'walk' ? 'orbit' : 'walk')}
+          >
+            Walking: {cameraMode === 'walk' ? 'on' : 'off'}
+          </button>
           <button type="button" className="fullscreen-button" onClick={onFullscreen}>
             Fullscreen (F)
           </button>
-          <p className="hint">Orbit: drag · Pan: WASD · Zoom: scroll</p>
+          <p className="hint">
+            {cameraMode === 'walk'
+              ? 'Walk: WASD · Shift sprint · click canvas to look · drag also works · Esc releases'
+              : 'Orbit: drag · Pan: WASD · Zoom: scroll'}
+          </p>
         </>
       )}
 

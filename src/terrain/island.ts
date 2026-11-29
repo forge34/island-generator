@@ -1,5 +1,10 @@
 import { fbm2D, hashSeed } from './noise';
+import { walkabilityAt } from './walkability';
 import type { Island, IslandParams } from '../types';
+
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
 
 /**
  * Generate a square island heightmap.
@@ -10,7 +15,8 @@ import type { Island, IslandParams } from '../types';
  *      is surrounded by ocean instead of filling the whole map
  *
  * The coastline is made organic by warping the coordinates with a second
- * noise field before the falloff is applied.
+ * noise field before the falloff is applied. A seeded walkability field flattens
+ * selected regions into gentle plains so there is room to explore on foot.
  */
 export function generateIsland({
   seed = 'archipelago',
@@ -37,10 +43,19 @@ export function generateIsland({
       const distance = Math.min(Math.sqrt(wx * wx + wy * wy) / 0.5, 1);
       const falloff = 1 - Math.pow(distance, 2.2);
 
-      // Base terrain, raised slightly so peaks read clearly.
-      const noise = Math.pow(fbm2D(nx * 4 + 100, ny * 4 + 100, numericSeed, { octaves }), 1.1);
+      // Base terrain. In walkable regions the fine detail is blended back
+      // toward a low-octave version of the same field, leaving broad gentle
+      // plains and corridors between the rougher hills.
+      const coarseOctaves = Math.max(1, Math.min(3, octaves));
+      const coarse = fbm2D(nx * 4 + 100, ny * 4 + 100, numericSeed, { octaves: coarseOctaves });
+      const detail = fbm2D(nx * 4 + 100, ny * 4 + 100, numericSeed, { octaves });
+      const walkable = walkabilityAt(nx, ny, numericSeed);
+      // Keep some fine detail even in plains: a full blend would create flat
+      // max-height plateaus that the palette renders as unnatural white slabs.
+      const blended = lerp(detail, coarse, walkable * 0.55);
+      const terrain = Math.pow(blended, 1.1);
 
-      heights[y * size + x] = noise * falloff;
+      heights[y * size + x] = terrain * falloff;
     }
   }
 

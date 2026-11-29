@@ -6,6 +6,11 @@ export type IslandSize = 256 | 512 | 1024;
 /** Which renderer the app is showing. */
 export type ViewMode = '2d' | '3d';
 
+/** How the 3D camera is controlled. */
+export type CameraMode = 'orbit' | 'walk';
+
+export const DEFAULT_CAMERA_MODE: CameraMode = 'orbit';
+
 /** Rendering budget for the 3D scene. */
 export type Quality = 'low' | 'medium' | 'high';
 

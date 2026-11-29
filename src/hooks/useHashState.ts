@@ -1,10 +1,12 @@
 import {
+  DEFAULT_CAMERA_MODE,
   DEFAULT_PARAMS,
   DEFAULT_QUALITY,
   ISLAND_SIZES,
   QUALITY_LEVELS,
   SEA_LEVEL_MAX,
   SEA_LEVEL_MIN,
+  type CameraMode,
   type IslandParams,
   type IslandSize,
   type Quality,
@@ -15,9 +17,10 @@ export interface HashState {
   params: IslandParams;
   view: ViewMode;
   quality: Quality;
+  mode: CameraMode;
 }
 
-/** Read island parameters, view mode and quality from the URL hash. */
+/** Read island parameters, view mode, quality and camera mode from the URL hash. */
 export function readHash(): HashState | null {
   const params = new URLSearchParams(window.location.hash.slice(1));
   if (!params.has('seed')) return null;
@@ -38,14 +41,16 @@ export function readHash(): HashState | null {
     },
     view: params.get('view') === '3d' ? '3d' : '2d',
     quality: quality && QUALITY_LEVELS.includes(quality) ? quality : DEFAULT_QUALITY,
+    mode: params.get('mode') === 'walk' ? 'walk' : DEFAULT_CAMERA_MODE,
   };
 }
 
-/** Encode island parameters, view mode and quality into the URL hash. */
+/** Encode island parameters, view mode, quality and camera mode into the URL hash. */
 export function writeHash(
   { seed, size, seaLevel }: IslandParams,
   view: ViewMode,
   quality: Quality,
+  mode: CameraMode,
 ): void {
   const params = new URLSearchParams({
     seed: String(seed),
@@ -53,6 +58,7 @@ export function writeHash(
     sea: String(Math.round(seaLevel * 100)),
     view,
     quality,
+    mode,
   });
   window.history.replaceState(null, '', `#${params.toString()}`);
 }

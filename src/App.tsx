@@ -14,7 +14,16 @@ import { useFullscreen } from './hooks/useFullscreen';
 import { readHash, writeHash } from './hooks/useHashState';
 import { useIsland } from './hooks/useIsland';
 import { randomSeedString } from './terrain/noise';
-import { DEFAULT_PARAMS, DEFAULT_QUALITY, DEFAULT_SEED, type IslandSize, type Quality, type ViewMode } from './types';
+import {
+  DEFAULT_CAMERA_MODE,
+  DEFAULT_PARAMS,
+  DEFAULT_QUALITY,
+  DEFAULT_SEED,
+  type CameraMode,
+  type IslandSize,
+  type Quality,
+  type ViewMode,
+} from './types';
 
 // Three.js is only downloaded when the 3D view is first opened.
 const Scene3D = lazy(() =>
@@ -34,6 +43,9 @@ export function App() {
   const [seaLevel, setSeaLevel] = useState(initial.seaLevel);
   const [view, setView] = useState<ViewMode>(initialHash?.view ?? '2d');
   const [quality, setQuality] = useState<Quality>(initialHash?.quality ?? DEFAULT_QUALITY);
+  const [cameraMode, setCameraMode] = useState<CameraMode>(
+    initialHash?.mode ?? DEFAULT_CAMERA_MODE,
+  );
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
@@ -63,8 +75,8 @@ export function App() {
   const { island, generationMs } = useIsland(params);
 
   useEffect(() => {
-    writeHash(params, view, quality);
-  }, [params, view, quality]);
+    writeHash(params, view, quality, cameraMode);
+  }, [params, view, quality, cameraMode]);
 
   const handleRandomize = useCallback(() => {
     const next = randomSeedString();
@@ -103,6 +115,7 @@ export function App() {
           seaLevel={seaLevel}
           view={view}
           quality={quality}
+          cameraMode={cameraMode}
           status={status}
           canDownload={view === '2d'}
           onSeedChange={setSeedInput}
@@ -110,6 +123,7 @@ export function App() {
           onSeaLevelChange={setSeaLevel}
           onViewChange={setView}
           onQualityChange={setQuality}
+          onCameraModeChange={setCameraMode}
           onRandomize={handleRandomize}
           onGenerate={commitSeed}
           onDownload={handleDownload}
@@ -124,15 +138,17 @@ export function App() {
               className={`viewport${fullscreen.isFullscreen ? ' is-fullscreen' : ''}`}
             >
               <Suspense fallback={<div className="viewport-loading">Loading 3D…</div>}>
-                <Scene3D island={island} quality={quality} />
+                <Scene3D island={island} quality={quality} mode={cameraMode} />
               </Suspense>
               {fullscreen.isFullscreen && (
                 <FullscreenHud
                   seed={String(island.seed)}
                   seaLevel={seaLevel}
                   quality={quality}
+                  cameraMode={cameraMode}
                   onSeaLevelChange={setSeaLevel}
                   onQualityChange={setQuality}
+                  onCameraModeChange={setCameraMode}
                   onExit={fullscreen.exit}
                 />
               )}

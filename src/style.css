@@ -270,8 +270,22 @@ button:disabled {
   z-index: 1000;
 }
 
-.fullscreen-button {
+.fullscreen-button,
+.mode-button {
   width: 100%;
+}
+
+.mode-button.active {
+  color: var(--accent-text);
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.hud-actions {
+  display: flex;
+  gap: 0.5rem;
+  pointer-events: auto;
 }
 
 .hud {
@@ -314,6 +328,13 @@ button:disabled {
 .hud-button:hover,
 .hud-button:focus-visible {
   background: rgba(20, 38, 64, 0.85);
+}
+
+.hud-button.active {
+  color: var(--accent-text);
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
 }
 
 .hud-field {

@@ -92,6 +92,40 @@ export function fbm2D(x: number, y: number, seed: number, options: FbmOptions = 
   return sum / norm;
 }
 
+/**
+ * Ridged fractal noise in [0, 1].
+ *
+ * Folding each octave around its midpoint turns the smooth hills of `fbm2D`
+ * into sharp crests, which read as mountain ranges when masked by low-frequency
+ * noise. Squaring the fold makes the ridges narrower and more pronounced.
+ */
+export function ridgedFbm2D(x: number, y: number, seed: number, options: FbmOptions = {}): number {
+  const { octaves = 5, lacunarity = 2, gain = 0.5 } = options;
+
+  let amplitude = 1;
+  let frequency = 1;
+  let sum = 0;
+  let norm = 0;
+
+  for (let octave = 0; octave < octaves; octave++) {
+    const n = valueNoise2D(x * frequency, y * frequency, seed + octave * 1013);
+    const ridge = 1 - Math.abs(n * 2 - 1);
+    sum += amplitude * ridge * ridge;
+    norm += amplitude;
+    amplitude *= gain;
+    frequency *= lacunarity;
+  }
+
+  return sum / norm;
+}
+
+/** Smooth Hermite ramp from `edge0` to `edge1`, clamped to [0, 1]. */
+export function smoothstep(edge0: number, edge1: number, value: number): number {
+  if (edge1 === edge0) return value < edge0 ? 0 : 1;
+  const t = Math.min(1, Math.max(0, (value - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
 const SEED_SYLLABLES = [
   'ar', 'bo', 'ca', 'dor', 'el', 'fen', 'gor', 'ha', 'is', 'jun',
   'kel', 'lo', 'mar', 'nu', 'or', 'pel', 'qua', 'ran', 'sol', 'tor',

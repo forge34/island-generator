@@ -13,13 +13,19 @@ Three.js. Type a seed, get the same island every time — as a top-down map or a
 - **Seeded, reproducible islands** — the same seed always produces the same map.
 - **Organic coastlines** — fractal noise combined with a domain-warped radial
   falloff, so islands are centred but never circular.
+- **Mountain ranges** — ridged fBm revealed by a low-frequency mask.
+- **Erosion and rivers** — seeded hydraulic droplets weather the terrain, then
+  water particles carve channels down to the sea.
+- **Biomes** — beach, grass, forest, desert, rock and snow from elevation,
+  slope and a seeded moisture field.
 - **2D and 3D views** — a shaded top-down map and a smooth-shaded, low-poly 3D
   island with a seabed, water plane, procedural sky and hillside lighting.
 - **Camera controls** — orbit, zoom and WASD panning in 3D.
-- **Live controls** — seed, map size (256/512/1024), and sea level.
+- **Live controls** — seed, map size (256/512/1024), sea level and hillshading.
 - **Shareable links** — seed, size, sea level and view mode are encoded in the
   URL hash.
-- **PNG export** — download the 2D map at full resolution.
+- **Exports** — PNG (2D), raw Float32 heightmap, and JSON with metadata,
+  moisture, biomes and rivers.
 
 ## Tech stack
 
@@ -55,7 +61,8 @@ Open the printed local URL in your browser.
 
 - Seed field, size selector, and sea-level slider update live.
 - *Generate* applies a typed seed immediately (otherwise it debounces).
-- *Download PNG* exports the current map.
+- *Hillshading* toggles the slope-based lighting.
+- *Download PNG* exports the current map at full resolution.
 
 **3D island**
 
@@ -63,24 +70,32 @@ Open the printed local URL in your browser.
 - **WASD** / arrow keys to pan, **Shift** to sprint.
 - Keyboard panning is ignored while typing in the seed field.
 
+**Any view**
+
+- *Export JSON* downloads metadata, heights, moisture, biomes and rivers.
+- *Export RAW* downloads the raw Float32 heightmap for other tools.
+
 ## How it works
 
 1. `src/terrain/noise.ts` — seeded hashing, a mulberry32 PRNG, 2D value noise,
-   and fractal Brownian motion (fBm).
-2. `src/terrain/island.ts` — samples fBm over the map, warps the coordinates for
-   a ragged coastline, multiplies by a radial falloff to form an island, and
-   normalises the result to `[0, 1]`.
-3. `src/terrain/palette.ts` — maps elevation to colour with separate water, land
-   and seabed ramps relative to the current sea level.
-4. `src/renderers/canvas2d.ts` — paints the heightmap into an `ImageData` buffer
-   with simple hillshading.
-5. `src/renderers/three/terrain.ts` — converts the same heightmap into a
+   fBm, ridged fBm and smoothstep helpers.
+2. `src/terrain/island.ts` — samples noise over the map, warps the coordinates
+   for a ragged coastline, adds masked mountain ranges, multiplies by a radial
+   falloff, erodes the result, carves rivers, classifies biomes and normalises
+   the heights to `[0, 1]`.
+3. `src/terrain/erosion.ts`, `rivers.ts` and `biomes.ts` — the deterministic
+   terrain detail passes, all driven by the island seed.
+4. `src/terrain/palette.ts` — maps elevation and biome to colour with separate
+   water, land and seabed ramps relative to the current sea level.
+5. `src/renderers/canvas2d.ts` — paints the heightmap into an `ImageData` buffer
+   with optional hillshading and river tinting.
+6. `src/renderers/three/terrain.ts` — converts the same heightmap into a
    smooth-shaded `BufferGeometry`, sampling height bilinearly and baking
    per-vertex colours (converted sRGB → linear).
 
 Terrain generation is decoupled from rendering and from React. `generateIsland()`
-returns a plain `{ seed, size, seaLevel, heights }` object and knows nothing
-about the canvas or the scene, so both renderers consume the same data.
+returns a plain typed object and knows nothing about the canvas or the scene,
+so both renderers consume the same data.
 
 The React layer only owns the shell. `useIsland` memoises the heightmap on
 seed/size (sea-level changes just recolour), `IslandCanvas` paints into a canvas
@@ -92,7 +107,7 @@ the 2D bundle.
 ```
 src/
 ├── main.tsx                  # React entry point
-├── App.tsx                   # state, URL hash sync, view switching
+├── App.tsx                   # state, URL hash sync, exports, view switching
 ├── components/
 │   ├── ControlPanel.tsx      # seed/size/sea-level/actions
 │   ├── IslandCanvas.tsx      # imperative 2D canvas rendering
@@ -107,14 +122,19 @@ src/
 │   ├── useIsland.ts          # params → memoised island
 │   └── useHashState.ts       # read/write shareable URL state
 ├── terrain/
-│   ├── noise.ts              # seeded PRNG + noise + fBm
-│   ├── island.ts             # heightmap generation
-│   └── palette.ts            # elevation → colour
+│   ├── noise.ts              # seeded PRNG + noise + fBm + ridged fBm
+│   ├── island.ts             # heightmap generation pipeline
+│   ├── erosion.ts            # hydraulic droplet erosion
+│   ├── rivers.ts             # flow accumulation and channel carving
+│   ├── biomes.ts             # elevation/slope/moisture → biome
+│   └── palette.ts            # elevation + biome → colour
 ├── renderers/
 │   ├── canvas2d.ts           # heightmap → canvas
 │   └── three/
 │       ├── constants.ts      # world scale and camera settings
 │       └── terrain.ts        # heightmap → BufferGeometry
+├── exporters/
+│   └── heightmap.ts          # JSON / raw Float32 downloads
 ├── types.ts                  # shared types and defaults
 ├── style.css
 └── vite-env.d.ts
@@ -124,9 +144,10 @@ src/
 
 - [x] Three.js renderer (3D terrain view)
 - [x] Orbit + WASD camera controls
+- [x] Erosion, rivers and ridged mountain ranges
+- [x] Biome and coastline detail
+- [x] Export heightmap data (JSON / raw)
 - [ ] Shadows and post-processing (SSAO, bloom, tone mapping)
 - [ ] Reflective water with shoreline foam
 - [ ] Instanced vegetation and rocks
-- [ ] Terrain LOD and erosion
-- [ ] Better noise: ridged mountain ranges, rivers, biomes
-- [ ] Export heightmap data (JSON / raw)
+- [ ] Terrain LOD

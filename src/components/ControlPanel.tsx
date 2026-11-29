@@ -7,15 +7,19 @@ interface ControlPanelProps {
   size: IslandSize;
   seaLevel: number;
   view: ViewMode;
+  shading: boolean;
   status: string;
   canDownload: boolean;
   onSeedChange: (seed: string) => void;
   onSizeChange: (size: IslandSize) => void;
   onSeaLevelChange: (seaLevel: number) => void;
+  onShadingChange: (shading: boolean) => void;
   onViewChange: (view: ViewMode) => void;
   onRandomize: () => void;
   onGenerate: () => void;
   onDownload: () => void;
+  onExportJSON: () => void;
+  onExportRaw: () => void;
 }
 
 export function ControlPanel({
@@ -23,15 +27,19 @@ export function ControlPanel({
   size,
   seaLevel,
   view,
+  shading,
   status,
   canDownload,
   onSeedChange,
   onSizeChange,
   onSeaLevelChange,
+  onShadingChange,
   onViewChange,
   onRandomize,
   onGenerate,
   onDownload,
+  onExportJSON,
+  onExportRaw,
 }: ControlPanelProps) {
   const seaPercent = Math.round(seaLevel * 100);
 
@@ -83,6 +91,16 @@ export function ControlPanel({
         />
       </label>
 
+      <label className="checkbox-row">
+        <input
+          type="checkbox"
+          checked={shading}
+          disabled={view === '3d'}
+          onChange={(event) => onShadingChange(event.target.checked)}
+        />
+        <span>Hillshading (2D)</span>
+      </label>
+
       <div className="actions">
         <button type="button" className="primary" onClick={onGenerate}>
           Generate
@@ -94,6 +112,15 @@ export function ControlPanel({
           title={canDownload ? undefined : 'PNG export is available in the 2D view'}
         >
           Download PNG
+        </button>
+      </div>
+
+      <div className="actions">
+        <button type="button" onClick={onExportJSON}>
+          Export JSON
+        </button>
+        <button type="button" onClick={onExportRaw}>
+          Export RAW
         </button>
       </div>
 

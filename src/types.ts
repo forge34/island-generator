@@ -13,12 +13,31 @@ export interface IslandParams {
   octaves?: number;
 }
 
+/** Biomes are stored as indices into `BIOMES` to keep the data compact. */
+export const BIOMES = [
+  'ocean',
+  'beach',
+  'grass',
+  'forest',
+  'desert',
+  'rock',
+  'snow',
+] as const;
+
+export type Biome = (typeof BIOMES)[number];
+
 export interface Island {
   seed: Seed;
   numericSeed: number;
   size: number;
   seaLevel: number;
   heights: Float32Array;
+  /** Normalised moisture field, one value per cell. */
+  moisture: Float32Array;
+  /** Biome index per cell (see `BIOMES`). */
+  biomes: Uint8Array;
+  /** 1 where a river channel runs, 0 elsewhere. */
+  rivers: Uint8Array;
   min: number;
   max: number;
 }
@@ -29,7 +48,7 @@ export interface RenderOptions {
   shading?: boolean;
 }
 
-/** The seam for a future Three.js renderer. */
+/** The seam that lets both renderers share one heightmap. */
 export interface Renderer {
   render(canvas: HTMLCanvasElement, island: Island, options?: RenderOptions): void;
 }

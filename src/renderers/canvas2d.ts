@@ -1,4 +1,4 @@
-import { colorForHeight } from '../terrain/palette';
+import { colorAt } from '../terrain/palette';
 import type { Island, RenderOptions, Renderer } from '../types';
 
 /**
@@ -49,7 +49,7 @@ export function renderHeightmap(
     for (let x = 0; x < size; x++) {
       const index = y * size + x;
       const height = heights[index] as number;
-      const [r, g, b] = colorForHeight(height, seaLevel);
+      const [r, g, b] = colorAt(island, index);
 
       let shade = 1;
       if (shading && height >= seaLevel) {

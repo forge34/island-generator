@@ -2,7 +2,12 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { classifyBiome, sampleSlope } from '../../renderers/three/biomes';
-import { HEIGHT_SCALE, WORLD_SIZE } from '../../renderers/three/constants';
+import {
+  CAMERA_FOV,
+  HEIGHT_SCALE,
+  WALK_FOV,
+  WORLD_SIZE,
+} from '../../renderers/three/constants';
 import type { ScatterResult } from '../../renderers/three/scatter';
 import { sampleHeight } from '../../renderers/three/terrain';
 import { walkabilityAtWorld } from '../../terrain/walkability';
@@ -28,9 +33,10 @@ const SPRINT_MULTIPLIER = 2.2;
 const PAN_BOUNDS = WORLD_SIZE * 0.5;
 
 /** Ground-level walking settings. */
-const WALK_SPEED = 14;
-const EYE_HEIGHT = 1.7;
-const EYE_DAMP_RATE = 12;
+const WALK_SPEED = 4.2;
+const EYE_HEIGHT = 0.6;
+const EYE_DAMP_RATE = 10;
+const MOVE_DAMP_RATE = 6;
 const MAX_PITCH = Math.PI * 0.48;
 const LOOK_SENSITIVITY = 0.0022;
 const SHORE_MARGIN = 0.015;
@@ -164,6 +170,7 @@ export function CameraRig({ island, mode, scatter }: CameraRigProps) {
 
   const spawn = useMemo(() => findSpawn(island, scatter), [island, scatter]);
   const walkPosition = useRef(new THREE.Vector3());
+  const walkVelocity = useRef(new THREE.Vector2());
   const yaw = useRef(0);
   const pitch = useRef(0);
   const pointerLocked = useRef(false);
@@ -273,6 +280,7 @@ export function CameraRig({ island, mode, scatter }: CameraRigProps) {
           target: controls.target.clone(),
         };
       }
+      walkVelocity.current.set(0, 0);
       yaw.current = spawn.facing;
       pitch.current = 0.03;
       walkPosition.current.set(
@@ -291,6 +299,11 @@ export function CameraRig({ island, mode, scatter }: CameraRigProps) {
       }
       orbitPose.current = null;
       if (document.pointerLockElement === gl.domElement) document.exitPointerLock();
+    }
+
+    if (camera instanceof THREE.PerspectiveCamera) {
+      camera.fov = mode === 'walk' ? WALK_FOV : CAMERA_FOV;
+      camera.updateProjectionMatrix();
     }
 
     previousMode.current = mode;
@@ -348,23 +361,45 @@ export function CameraRig({ island, mode, scatter }: CameraRigProps) {
     if (keys.has('KeyD') || keys.has('ArrowRight')) strafe += 1;
     if (keys.has('KeyA') || keys.has('ArrowLeft')) strafe -= 1;
 
-    if (advance !== 0 || strafe !== 0) {
-      const sprint = keys.has('ShiftLeft') || keys.has('ShiftRight');
-      const speed = WALK_SPEED * (sprint ? SPRINT_MULTIPLIER : 1) * dt;
-      const sinYaw = Math.sin(yaw.current);
-      const cosYaw = Math.cos(yaw.current);
-      const dx = (-sinYaw * advance + cosYaw * strafe) * speed;
-      const dz = (-cosYaw * advance - sinYaw * strafe) * speed;
-      const nextX = THREE.MathUtils.clamp(walkPosition.current.x + dx, -PAN_BOUNDS, PAN_BOUNDS);
-      const nextZ = THREE.MathUtils.clamp(walkPosition.current.z + dz, -PAN_BOUNDS, PAN_BOUNDS);
+    const sprint = keys.has('ShiftLeft') || keys.has('ShiftRight');
+    const speed = WALK_SPEED * (sprint ? SPRINT_MULTIPLIER : 1);
+    const sinYaw = Math.sin(yaw.current);
+    const cosYaw = Math.cos(yaw.current);
+    // First-order velocity filter gives weight to starting and stopping
+    // without spring overshoot or camera bob.
+    walkVelocity.current.x = THREE.MathUtils.damp(
+      walkVelocity.current.x,
+      (-sinYaw * advance + cosYaw * strafe) * speed,
+      MOVE_DAMP_RATE,
+      dt,
+    );
+    walkVelocity.current.y = THREE.MathUtils.damp(
+      walkVelocity.current.y,
+      (-cosYaw * advance - sinYaw * strafe) * speed,
+      MOVE_DAMP_RATE,
+      dt,
+    );
+    if (Math.abs(walkVelocity.current.x) < 1e-4) walkVelocity.current.x = 0;
+    if (Math.abs(walkVelocity.current.y) < 1e-4) walkVelocity.current.y = 0;
 
-      if (canStand(island, nextX, nextZ)) {
+    const dx = walkVelocity.current.x * dt;
+    const dz = walkVelocity.current.y * dt;
+    const nextX = THREE.MathUtils.clamp(walkPosition.current.x + dx, -PAN_BOUNDS, PAN_BOUNDS);
+    const nextZ = THREE.MathUtils.clamp(walkPosition.current.z + dz, -PAN_BOUNDS, PAN_BOUNDS);
+
+    if (canStand(island, nextX, nextZ)) {
+      walkPosition.current.x = nextX;
+      walkPosition.current.z = nextZ;
+    } else {
+      if (canStand(island, nextX, walkPosition.current.z)) {
         walkPosition.current.x = nextX;
+      } else {
+        walkVelocity.current.x = 0;
+      }
+      if (canStand(island, walkPosition.current.x, nextZ)) {
         walkPosition.current.z = nextZ;
-      } else if (canStand(island, nextX, walkPosition.current.z)) {
-        walkPosition.current.x = nextX;
-      } else if (canStand(island, walkPosition.current.x, nextZ)) {
-        walkPosition.current.z = nextZ;
+      } else {
+        walkVelocity.current.y = 0;
       }
     }
 

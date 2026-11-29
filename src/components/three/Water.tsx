@@ -6,6 +6,7 @@ import {
   FOG_FAR,
   FOG_NEAR,
   HEIGHT_SCALE,
+  SUN_DIRECTION,
   WATER_PLANE_SIZE,
   WORLD_SIZE,
 } from '../../renderers/three/constants';
@@ -88,8 +89,8 @@ const fragmentShader = /* glsl */ `
     color = mix(color, uSkyColor, fresnel * 0.72);
 
     vec3 halfVector = normalize(uSunDirection + normalize(vViewDirection));
-    float specular = pow(max(dot(normal, halfVector), 0.0), 110.0);
-    color += vec3(1.0, 0.95, 0.85) * specular * 0.5;
+    float specular = pow(max(dot(normal, halfVector), 0.0), 80.0);
+    color += vec3(1.0, 0.82, 0.62) * specular * 0.7;
 
     float foam = 1.0 - smoothstep(0.0, 0.03, max(depth, 0.0));
     color = mix(color, uFoamColor, foam * 0.8);
@@ -128,7 +129,7 @@ export function Water({ island }: { island: Island }) {
       uRippleMap: { value: rippleTexture },
       uSeaLevel: { value: island.seaLevel },
       uWorldSize: { value: WORLD_SIZE },
-      uSunDirection: { value: new THREE.Vector3(0.6, 0.78, 0.32).normalize() },
+      uSunDirection: { value: new THREE.Vector3(...SUN_DIRECTION).normalize() },
       uDeepColor: { value: new THREE.Color('#0b3350') },
       uShallowColor: { value: new THREE.Color('#3a9ab0') },
       uFoamColor: { value: new THREE.Color('#dff3f6') },

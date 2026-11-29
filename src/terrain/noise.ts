@@ -5,8 +5,10 @@
  * island reproducible from its seed string alone.
  */
 
+import type { Seed } from '../types';
+
 /** Turn a string (or number) into a 32-bit unsigned seed using FNV-1a. */
-export function hashSeed(input) {
+export function hashSeed(input: Seed): number {
   const text = String(input);
   let hash = 2166136261 >>> 0;
   for (let i = 0; i < text.length; i++) {
@@ -17,9 +19,9 @@ export function hashSeed(input) {
 }
 
 /** Small, fast, seeded PRNG returning floats in [0, 1). */
-export function mulberry32(seed) {
+export function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
-  return function next() {
+  return function next(): number {
     a = (a + 0x6d2b79f5) >>> 0;
     let t = a;
     t = Math.imul(t ^ (t >>> 15), t | 1);
@@ -29,16 +31,16 @@ export function mulberry32(seed) {
 }
 
 /** Quintic smoothstep — keeps lattice noise continuous and free of creases. */
-function fade(t) {
+function fade(t: number): number {
   return t * t * t * (t * (t * 6 - 15) + 10);
 }
 
-function lerp(a, b, t) {
+function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
 
 /** Deterministic hash of an integer lattice point to a float in [0, 1). */
-function hashLattice(ix, iy, seed) {
+function hashLattice(ix: number, iy: number, seed: number): number {
   let h = Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263) ^ Math.imul(seed, 1274126177);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   h ^= h >>> 16;
@@ -46,7 +48,7 @@ function hashLattice(ix, iy, seed) {
 }
 
 /** 2D value noise in [0, 1). Cheap and good enough for terrain. */
-export function valueNoise2D(x, y, seed) {
+export function valueNoise2D(x: number, y: number, seed: number): number {
   const x0 = Math.floor(x);
   const y0 = Math.floor(y);
   const ux = fade(x - x0);
@@ -60,13 +62,21 @@ export function valueNoise2D(x, y, seed) {
   return lerp(lerp(n00, n10, ux), lerp(n01, n11, ux), uy);
 }
 
+export interface FbmOptions {
+  octaves?: number;
+  lacunarity?: number;
+  gain?: number;
+}
+
 /**
  * Fractal Brownian motion: layered value noise in [0, 1).
  *
  * Each octave doubles the frequency and scales the amplitude by `gain`,
  * giving large rolling shapes plus finer detail.
  */
-export function fbm2D(x, y, seed, { octaves = 5, lacunarity = 2, gain = 0.5 } = {}) {
+export function fbm2D(x: number, y: number, seed: number, options: FbmOptions = {}): number {
+  const { octaves = 5, lacunarity = 2, gain = 0.5 } = options;
+
   let amplitude = 1;
   let frequency = 1;
   let sum = 0;
@@ -89,7 +99,8 @@ const SEED_SYLLABLES = [
 ];
 
 /** A short, readable, pronounceable seed such as "marlofen". */
-export function randomSeedString() {
-  const pick = () => SEED_SYLLABLES[Math.floor(Math.random() * SEED_SYLLABLES.length)];
+export function randomSeedString(): string {
+  const pick = (): string =>
+    SEED_SYLLABLES[Math.floor(Math.random() * SEED_SYLLABLES.length)] as string;
   return `${pick()}${pick()}${pick()}`;
 }

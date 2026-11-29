@@ -6,14 +6,21 @@
  * level, land to the space above it.
  */
 
-const WATER_STOPS = [
+import type { RGB } from '../types';
+
+interface Stop {
+  t: number;
+  c: RGB;
+}
+
+const WATER_STOPS: readonly Stop[] = [
   { t: 0.0, c: [8, 24, 58] }, // deep ocean
   { t: 0.55, c: [18, 62, 120] }, // ocean
   { t: 0.85, c: [42, 118, 160] }, // shallow
   { t: 1.0, c: [96, 176, 192] }, // shoreline water
 ];
 
-const LAND_STOPS = [
+const LAND_STOPS: readonly Stop[] = [
   { t: 0.0, c: [224, 208, 152] }, // beach
   { t: 0.1, c: [146, 184, 104] }, // low grass
   { t: 0.32, c: [82, 138, 82] }, // grass
@@ -24,15 +31,15 @@ const LAND_STOPS = [
   { t: 1.0, c: [250, 250, 252] }, // peak
 ];
 
-function mix(a, b, t) {
+function mix(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
 
-function sampleStops(stops, t) {
+function sampleStops(stops: readonly Stop[], t: number): RGB {
   const value = t <= 0 ? 0 : t >= 1 ? 1 : t;
   for (let i = 1; i < stops.length; i++) {
-    const prev = stops[i - 1];
-    const next = stops[i];
+    const prev = stops[i - 1] as Stop;
+    const next = stops[i] as Stop;
     if (value <= next.t) {
       const span = next.t - prev.t || 1;
       const k = (value - prev.t) / span;
@@ -43,17 +50,14 @@ function sampleStops(stops, t) {
       ];
     }
   }
-  return stops[stops.length - 1].c.slice();
+  const last = stops[stops.length - 1] as Stop;
+  return [last.c[0], last.c[1], last.c[2]];
 }
 
 /**
  * Colour for an elevation in [0, 1], relative to the current sea level.
- *
- * @param {number} height Normalised elevation.
- * @param {number} seaLevel Water cutoff in [0, 1].
- * @returns {[number, number, number]} RGB triplet, 0–255.
  */
-export function colorForHeight(height, seaLevel) {
+export function colorForHeight(height: number, seaLevel: number): RGB {
   const level = seaLevel > 0 && seaLevel < 1 ? seaLevel : 0.5;
   if (height < level) {
     return sampleStops(WATER_STOPS, height / level);

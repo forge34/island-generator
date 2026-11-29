@@ -1,5 +1,5 @@
-import { generateIsland } from './terrain/island.js';
-import { renderHeightmap } from './renderers/canvas2d.js';
+import { generateIsland } from './terrain/island';
+import { renderHeightmap } from './renderers/canvas2d';
 import { createControls, DEFAULT_STATE } from './ui/controls.js';
 
 const canvas = document.querySelector('#island');

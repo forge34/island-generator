@@ -1,4 +1,5 @@
-import { fbm2D, hashSeed } from './noise.js';
+import { fbm2D, hashSeed } from './noise';
+import type { Island, IslandParams } from '../types';
 
 /**
  * Generate a square island heightmap.
@@ -10,23 +11,13 @@ import { fbm2D, hashSeed } from './noise.js';
  *
  * The coastline is made organic by warping the coordinates with a second
  * noise field before the falloff is applied.
- *
- * @param {object} [options]
- * @param {string|number} [options.seed='archipelago']
- * @param {number} [options.size=512] Resolution of the square map, in cells.
- * @param {number} [options.seaLevel=0.45] Water cutoff in [0, 1].
- * @param {number} [options.octaves=6] Noise detail.
- * @returns {{
- *   seed: string|number,
- *   numericSeed: number,
- *   size: number,
- *   seaLevel: number,
- *   heights: Float32Array,
- *   min: number,
- *   max: number,
- * }}
  */
-export function generateIsland({ seed = 'archipelago', size = 512, seaLevel = 0.45, octaves = 6 } = {}) {
+export function generateIsland({
+  seed = 'archipelago',
+  size = 512,
+  seaLevel = 0.45,
+  octaves = 6,
+}: Partial<IslandParams> = {}): Island {
   const numericSeed = typeof seed === 'number' ? seed >>> 0 : hashSeed(seed);
   const heights = new Float32Array(size * size);
   const inv = 1 / size;
@@ -57,13 +48,13 @@ export function generateIsland({ seed = 'archipelago', size = 512, seaLevel = 0.
   let min = Infinity;
   let max = -Infinity;
   for (let i = 0; i < heights.length; i++) {
-    const h = heights[i];
+    const h = heights[i] as number;
     if (h < min) min = h;
     if (h > max) max = h;
   }
   const range = max - min || 1;
   for (let i = 0; i < heights.length; i++) {
-    heights[i] = (heights[i] - min) / range;
+    heights[i] = ((heights[i] as number) - min) / range;
   }
 
   return { seed, numericSeed, size, seaLevel, heights, min, max };

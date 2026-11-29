@@ -1,4 +1,4 @@
-import { randomSeedString } from '../terrain/noise.js';
+import { randomSeedString } from '../terrain/noise';
 
 export const DEFAULT_STATE = {
   seed: 'archipelago',

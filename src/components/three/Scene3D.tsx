@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { OrbitControls, Sky } from '@react-three/drei';
+import { OrbitControls } from '@react-three/drei';
+import * as THREE from 'three';
 import {
   CAMERA_FAR,
   CAMERA_FOV,
@@ -13,17 +14,16 @@ import {
 import { generateScatter } from '../../renderers/three/scatter';
 import type { Island } from '../../types';
 import { CameraRig } from './CameraRig';
+import { Lighting } from './Lighting';
 import { Rocks } from './Rocks';
 import { TerrainMesh } from './TerrainMesh';
 import { Vegetation } from './Vegetation';
 import { WaterPlane } from './WaterPlane';
 
-/**
- * The 3D viewport. Declarative scene: lights, procedural sky, terrain and
- * water. Camera movement is handled by OrbitControls plus CameraRig.
- */
+/** The 3D viewport: declarative scene with procedural terrain and props. */
 export function Scene3D({ island }: { island: Island }) {
   const waterY = island.seaLevel * HEIGHT_SCALE;
+
   const scatter = useMemo(
     () =>
       generateScatter(island, {
@@ -35,6 +35,7 @@ export function Scene3D({ island }: { island: Island }) {
 
   return (
     <Canvas
+      shadows="soft"
       dpr={[1, 2]}
       camera={{
         fov: CAMERA_FOV,
@@ -42,24 +43,13 @@ export function Scene3D({ island }: { island: Island }) {
         far: CAMERA_FAR,
         position: [WORLD_SIZE * 0.46, WORLD_SIZE * 0.38, WORLD_SIZE * 0.64],
       }}
-      gl={{ antialias: true }}
+      gl={{
+        antialias: true,
+        toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: 1,
+      }}
     >
-      <color attach="background" args={['#d3e2ec']} />
-      <fog attach="fog" args={['#d3e2ec', WORLD_SIZE * 1.5, WORLD_SIZE * 3.8]} />
-
-      <Sky
-        sunPosition={[0.7, 0.3, 1]}
-        turbidity={3.5}
-        rayleigh={1.6}
-        mieCoefficient={0.005}
-        mieDirectionalG={0.8}
-      />
-      <hemisphereLight args={['#cfe6ff', '#20303a', 0.7]} />
-      <directionalLight
-        position={[WORLD_SIZE * 0.6, WORLD_SIZE * 0.9, WORLD_SIZE * 0.3]}
-        intensity={2}
-        color="#fff3e0"
-      />
+      <Lighting shadowMapSize={2048} />
 
       <TerrainMesh island={island} />
       <Vegetation scatter={scatter} />

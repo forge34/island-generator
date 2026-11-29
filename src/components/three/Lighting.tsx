@@ -1,0 +1,115 @@
+import { useEffect } from 'react';
+import { useThree } from '@react-three/fiber';
+import { Sky } from '@react-three/drei';
+import * as THREE from 'three';
+import { WORLD_SIZE } from '../../renderers/three/constants';
+
+const SUN_DIRECTION = new THREE.Vector3(0.6, 0.78, 0.32).normalize();
+
+/**
+ * Generate an image-based lighting probe from a procedural gradient sky.
+ * No HDR file is downloaded, so shareable links work offline.
+ */
+function SkyEnvironment() {
+  const { gl, scene } = useThree();
+
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const environmentScene = new THREE.Scene();
+
+    const geometry = new THREE.SphereGeometry(200, 32, 16);
+    const material = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      uniforms: {
+        uZenith: { value: new THREE.Color('#4a86c8') },
+        uHorizon: { value: new THREE.Color('#d3e2ec') },
+        uSun: { value: SUN_DIRECTION.clone() },
+      },
+      vertexShader: `
+        varying vec3 vDirection;
+        void main() {
+          vDirection = normalize(position);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uZenith;
+        uniform vec3 uHorizon;
+        uniform vec3 uSun;
+        varying vec3 vDirection;
+        void main() {
+          vec3 direction = normalize(vDirection);
+          float gradient = smoothstep(-0.1, 0.65, direction.y);
+          vec3 color = mix(uHorizon, uZenith, gradient);
+          float alignment = max(dot(direction, uSun), 0.0);
+          float disc = pow(alignment, 350.0) * 2.0;
+          float glow = pow(alignment, 8.0) * 0.18;
+          color += vec3(1.0, 0.92, 0.78) * (disc + glow);
+          gl_FragColor = vec4(color, 1.0);
+        }
+      `,
+    });
+
+    const dome = new THREE.Mesh(geometry, material);
+    environmentScene.add(dome);
+
+    const target = pmrem.fromScene(environmentScene, 0.04);
+    scene.environment = target.texture;
+    scene.environmentIntensity = 0.55;
+
+    return () => {
+      scene.environment = null;
+      target.dispose();
+      geometry.dispose();
+      material.dispose();
+      pmrem.dispose();
+    };
+  }, [gl, scene]);
+
+  return null;
+}
+
+interface LightingProps {
+  /** Shadow map resolution; 0 disables shadows entirely. */
+  shadowMapSize: number;
+}
+
+/** Sky, fog, sun and fill lighting for the 3D scene. */
+export function Lighting({ shadowMapSize }: LightingProps) {
+  const shadows = shadowMapSize > 0;
+  const mapSize = shadowMapSize || 512;
+
+  return (
+    <>
+      <color attach="background" args={['#d3e2ec']} />
+      <fog attach="fog" args={['#d3e2ec', WORLD_SIZE * 1.5, WORLD_SIZE * 3.8]} />
+
+      <Sky
+        sunPosition={[0.7, 0.3, 1]}
+        turbidity={3.5}
+        rayleigh={1.6}
+        mieCoefficient={0.005}
+        mieDirectionalG={0.8}
+      />
+      <SkyEnvironment />
+
+      <hemisphereLight args={['#cfe6ff', '#20303a', 0.55]} />
+      <ambientLight intensity={0.18} color="#cdd9e6" />
+      <directionalLight
+        castShadow={shadows}
+        position={[WORLD_SIZE * 0.6, WORLD_SIZE * 0.9, WORLD_SIZE * 0.3]}
+        intensity={2.1}
+        color="#fff2df"
+        shadow-mapSize={[mapSize, mapSize]}
+        shadow-camera-left={-65}
+        shadow-camera-right={65}
+        shadow-camera-top={65}
+        shadow-camera-bottom={-65}
+        shadow-camera-near={1}
+        shadow-camera-far={220}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.02}
+      />
+    </>
+  );
+}

@@ -18,7 +18,7 @@ import { Lighting } from './Lighting';
 import { Rocks } from './Rocks';
 import { TerrainMesh } from './TerrainMesh';
 import { Vegetation } from './Vegetation';
-import { WaterPlane } from './WaterPlane';
+import { Water } from './Water';
 
 /** The 3D viewport: declarative scene with procedural terrain and props. */
 export function Scene3D({ island }: { island: Island }) {
@@ -35,7 +35,7 @@ export function Scene3D({ island }: { island: Island }) {
 
   return (
     <Canvas
-      shadows="soft"
+      shadows={{ type: THREE.PCFShadowMap }}
       dpr={[1, 2]}
       camera={{
         fov: CAMERA_FOV,
@@ -54,7 +54,7 @@ export function Scene3D({ island }: { island: Island }) {
       <TerrainMesh island={island} />
       <Vegetation scatter={scatter} />
       <Rocks items={scatter.rocks} />
-      <WaterPlane seaLevel={island.seaLevel} />
+      <Water island={island} />
 
       <OrbitControls
         makeDefault

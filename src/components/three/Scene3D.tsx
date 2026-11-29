@@ -1,15 +1,21 @@
+import { useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Sky } from '@react-three/drei';
 import {
   CAMERA_FAR,
   CAMERA_FOV,
   CAMERA_NEAR,
+  DEFAULT_ROCK_COUNT,
+  DEFAULT_TREE_COUNT,
   HEIGHT_SCALE,
   WORLD_SIZE,
 } from '../../renderers/three/constants';
+import { generateScatter } from '../../renderers/three/scatter';
 import type { Island } from '../../types';
 import { CameraRig } from './CameraRig';
+import { Rocks } from './Rocks';
 import { TerrainMesh } from './TerrainMesh';
+import { Vegetation } from './Vegetation';
 import { WaterPlane } from './WaterPlane';
 
 /**
@@ -18,6 +24,14 @@ import { WaterPlane } from './WaterPlane';
  */
 export function Scene3D({ island }: { island: Island }) {
   const waterY = island.seaLevel * HEIGHT_SCALE;
+  const scatter = useMemo(
+    () =>
+      generateScatter(island, {
+        trees: DEFAULT_TREE_COUNT,
+        rocks: DEFAULT_ROCK_COUNT,
+      }),
+    [island],
+  );
 
   return (
     <Canvas
@@ -48,6 +62,8 @@ export function Scene3D({ island }: { island: Island }) {
       />
 
       <TerrainMesh island={island} />
+      <Vegetation scatter={scatter} />
+      <Rocks items={scatter.rocks} />
       <WaterPlane seaLevel={island.seaLevel} />
 
       <OrbitControls

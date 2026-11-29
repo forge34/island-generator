@@ -13,3 +13,7 @@ export const CAMERA_NEAR = 0.5;
 export const CAMERA_FAR = 900;
 
 export const WATER_OPACITY = 0.72;
+
+/** Default prop budgets until quality presets are applied. */
+export const DEFAULT_TREE_COUNT = 1000;
+export const DEFAULT_ROCK_COUNT = 400;

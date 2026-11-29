@@ -328,6 +328,18 @@ button:disabled {
   accent-color: var(--accent);
 }
 
+.hud-field select {
+  pointer-events: auto;
+  width: 100%;
+  padding: 0.25rem 0.35rem;
+  font: inherit;
+  font-size: 0.78rem;
+  color: #fff;
+  background: #0d1420;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 5px;
+}
+
 .hud-help {
   font-size: 0.75rem;
 }

@@ -6,37 +6,47 @@ import {
   CAMERA_FAR,
   CAMERA_FOV,
   CAMERA_NEAR,
-  DEFAULT_ROCK_COUNT,
-  DEFAULT_TREE_COUNT,
   HEIGHT_SCALE,
   WORLD_SIZE,
 } from '../../renderers/three/constants';
 import { generateScatter } from '../../renderers/three/scatter';
-import type { Island } from '../../types';
+import {
+  DEFAULT_QUALITY,
+  QUALITY_SETTINGS,
+  type Island,
+  type Quality,
+} from '../../types';
 import { CameraRig } from './CameraRig';
 import { Lighting } from './Lighting';
+import { PostFX } from './PostFX';
 import { Rocks } from './Rocks';
 import { TerrainMesh } from './TerrainMesh';
 import { Vegetation } from './Vegetation';
 import { Water } from './Water';
 
+interface Scene3DProps {
+  island: Island;
+  quality?: Quality;
+}
+
 /** The 3D viewport: declarative scene with procedural terrain and props. */
-export function Scene3D({ island }: { island: Island }) {
+export function Scene3D({ island, quality = DEFAULT_QUALITY }: Scene3DProps) {
+  const settings = QUALITY_SETTINGS[quality];
   const waterY = island.seaLevel * HEIGHT_SCALE;
 
   const scatter = useMemo(
     () =>
       generateScatter(island, {
-        trees: DEFAULT_TREE_COUNT,
-        rocks: DEFAULT_ROCK_COUNT,
+        trees: settings.trees,
+        rocks: settings.rocks,
       }),
-    [island],
+    [island, settings.trees, settings.rocks],
   );
 
   return (
     <Canvas
       shadows={{ type: THREE.PCFShadowMap }}
-      dpr={[1, 2]}
+      dpr={settings.dpr}
       camera={{
         fov: CAMERA_FOV,
         near: CAMERA_NEAR,
@@ -49,9 +59,9 @@ export function Scene3D({ island }: { island: Island }) {
         toneMappingExposure: 1,
       }}
     >
-      <Lighting shadowMapSize={2048} />
+      <Lighting shadowMapSize={settings.shadowMapSize} />
 
-      <TerrainMesh island={island} />
+      <TerrainMesh island={island} segments={settings.segments} />
       <Vegetation scatter={scatter} />
       <Rocks items={scatter.rocks} />
       <Water island={island} />
@@ -66,6 +76,8 @@ export function Scene3D({ island }: { island: Island }) {
         maxPolarAngle={Math.PI * 0.48}
       />
       <CameraRig />
+
+      {settings.postFx && <PostFX ssao={settings.ssao} />}
     </Canvas>
   );
 }

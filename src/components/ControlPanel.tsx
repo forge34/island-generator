@@ -1,4 +1,4 @@
-import { ISLAND_SIZES, type IslandSize, type ViewMode } from '../types';
+import { ISLAND_SIZES, QUALITY_LEVELS, type IslandSize, type Quality, type ViewMode } from '../types';
 import { StatusBar } from './StatusBar';
 import { ViewToggle } from './ViewToggle';
 
@@ -7,12 +7,14 @@ interface ControlPanelProps {
   size: IslandSize;
   seaLevel: number;
   view: ViewMode;
+  quality: Quality;
   status: string;
   canDownload: boolean;
   onSeedChange: (seed: string) => void;
   onSizeChange: (size: IslandSize) => void;
   onSeaLevelChange: (seaLevel: number) => void;
   onViewChange: (view: ViewMode) => void;
+  onQualityChange: (quality: Quality) => void;
   onRandomize: () => void;
   onGenerate: () => void;
   onDownload: () => void;
@@ -24,12 +26,14 @@ export function ControlPanel({
   size,
   seaLevel,
   view,
+  quality,
   status,
   canDownload,
   onSeedChange,
   onSizeChange,
   onSeaLevelChange,
   onViewChange,
+  onQualityChange,
   onRandomize,
   onGenerate,
   onDownload,
@@ -70,6 +74,22 @@ export function ControlPanel({
           ))}
         </select>
       </label>
+
+      {view === '3d' && (
+        <label className="field">
+          <span className="field-label">Quality</span>
+          <select
+            value={quality}
+            onChange={(event) => onQualityChange(event.target.value as Quality)}
+          >
+            {QUALITY_LEVELS.map((level) => (
+              <option key={level} value={level}>
+                {level.charAt(0).toUpperCase() + level.slice(1)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
 
       <label className="field">
         <span className="field-label">

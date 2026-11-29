@@ -14,7 +14,7 @@ import { useFullscreen } from './hooks/useFullscreen';
 import { readHash, writeHash } from './hooks/useHashState';
 import { useIsland } from './hooks/useIsland';
 import { randomSeedString } from './terrain/noise';
-import { DEFAULT_PARAMS, DEFAULT_SEED, type IslandSize, type ViewMode } from './types';
+import { DEFAULT_PARAMS, DEFAULT_QUALITY, DEFAULT_SEED, type IslandSize, type Quality, type ViewMode } from './types';
 
 // Three.js is only downloaded when the 3D view is first opened.
 const Scene3D = lazy(() =>
@@ -33,6 +33,7 @@ export function App() {
   const [size, setSize] = useState<IslandSize>(initial.size);
   const [seaLevel, setSeaLevel] = useState(initial.seaLevel);
   const [view, setView] = useState<ViewMode>(initialHash?.view ?? '2d');
+  const [quality, setQuality] = useState<Quality>(initialHash?.quality ?? DEFAULT_QUALITY);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
@@ -62,8 +63,8 @@ export function App() {
   const { island, generationMs } = useIsland(params);
 
   useEffect(() => {
-    writeHash(params, view);
-  }, [params, view]);
+    writeHash(params, view, quality);
+  }, [params, view, quality]);
 
   const handleRandomize = useCallback(() => {
     const next = randomSeedString();
@@ -101,12 +102,14 @@ export function App() {
           size={size}
           seaLevel={seaLevel}
           view={view}
+          quality={quality}
           status={status}
           canDownload={view === '2d'}
           onSeedChange={setSeedInput}
           onSizeChange={setSize}
           onSeaLevelChange={setSeaLevel}
           onViewChange={setView}
+          onQualityChange={setQuality}
           onRandomize={handleRandomize}
           onGenerate={commitSeed}
           onDownload={handleDownload}
@@ -121,13 +124,15 @@ export function App() {
               className={`viewport${fullscreen.isFullscreen ? ' is-fullscreen' : ''}`}
             >
               <Suspense fallback={<div className="viewport-loading">Loading 3D…</div>}>
-                <Scene3D island={island} />
+                <Scene3D island={island} quality={quality} />
               </Suspense>
               {fullscreen.isFullscreen && (
                 <FullscreenHud
                   seed={String(island.seed)}
                   seaLevel={seaLevel}
+                  quality={quality}
                   onSeaLevelChange={setSeaLevel}
+                  onQualityChange={setQuality}
                   onExit={fullscreen.exit}
                 />
               )}

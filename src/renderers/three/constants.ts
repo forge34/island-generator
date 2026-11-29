@@ -5,8 +5,8 @@ export const WORLD_SIZE = 100;
 export const HEIGHT_SCALE = 26;
 
 /** Default and maximum mesh resolution, independent of heightmap size. */
-export const DEFAULT_SEGMENTS = 256;
-export const MAX_SEGMENTS = 384;
+export const DEFAULT_SEGMENTS = 320;
+export const MAX_SEGMENTS = 512;
 
 export const CAMERA_FOV = 55;
 export const CAMERA_NEAR = 0.5;

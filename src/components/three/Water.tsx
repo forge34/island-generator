@@ -148,16 +148,25 @@ export function Water({ island }: { island: Island }) {
   });
 
   return (
-    <mesh geometry={geometry} position={[0, island.seaLevel * HEIGHT_SCALE, 0]} renderOrder={2}>
-      <shaderMaterial
-        ref={materialRef}
-        uniforms={uniforms}
-        vertexShader={vertexShader}
-        fragmentShader={fragmentShader}
-        transparent
-        depthWrite={false}
-        side={THREE.DoubleSide}
-      />
-    </mesh>
+    <>
+      {/* Extends the seabed past the terrain tile so deep water never shows
+          the edge of the map through its transparency. */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
+        <planeGeometry args={[WORLD_SIZE * 8, WORLD_SIZE * 8]} />
+        <meshStandardMaterial color="#0b2436" roughness={1} />
+      </mesh>
+
+      <mesh geometry={geometry} position={[0, island.seaLevel * HEIGHT_SCALE, 0]} renderOrder={2}>
+        <shaderMaterial
+          ref={materialRef}
+          uniforms={uniforms}
+          vertexShader={vertexShader}
+          fragmentShader={fragmentShader}
+          transparent
+          depthWrite={false}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
+    </>
   );
 }

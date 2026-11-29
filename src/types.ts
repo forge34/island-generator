@@ -33,11 +33,13 @@ export interface Renderer {
 
 export const ISLAND_SIZES: readonly IslandSize[] = [256, 512, 1024];
 
+export const DEFAULT_SEED = 'archipelago';
+
 export const SEA_LEVEL_MIN = 0.2;
 export const SEA_LEVEL_MAX = 0.8;
 
 export const DEFAULT_PARAMS: IslandParams = {
-  seed: 'archipelago',
+  seed: DEFAULT_SEED,
   size: 512,
   seaLevel: 0.45,
 };

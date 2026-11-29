@@ -177,7 +177,7 @@ button.primary:hover {
   border-radius: 14px;
 }
 
-#island {
+.island {
   display: block;
   width: 100%;
   max-width: 760px;

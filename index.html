@@ -5,53 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
     <title>Island Generator</title>
-    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <main class="app">
-      <header class="app-header">
-        <h1>Island Generator</h1>
-        <p class="tagline">Procedural heightmap islands — seeded and reproducible.</p>
-      </header>
-
-      <section class="workspace">
-        <aside class="panel">
-          <label class="field">
-            <span class="field-label">Seed</span>
-            <div class="seed-row">
-              <input id="seed" type="text" value="archipelago" spellcheck="false" autocomplete="off" />
-              <button id="randomize" type="button" title="Random seed" aria-label="Random seed">🎲</button>
-            </div>
-          </label>
-
-          <label class="field">
-            <span class="field-label">Size</span>
-            <select id="size">
-              <option value="256">256 × 256</option>
-              <option value="512" selected>512 × 512</option>
-              <option value="1024">1024 × 1024</option>
-            </select>
-          </label>
-
-          <label class="field">
-            <span class="field-label">Sea level <output id="seaLevelValue">45%</output></span>
-            <input id="seaLevel" type="range" min="20" max="80" step="1" value="45" />
-          </label>
-
-          <div class="actions">
-            <button id="generate" type="button" class="primary">Generate</button>
-            <button id="download" type="button">Download PNG</button>
-          </div>
-
-          <p class="status" id="status" role="status"></p>
-        </aside>
-
-        <figure class="canvas-wrap">
-          <canvas id="island"></canvas>
-        </figure>
-      </section>
-    </main>
-
-    <script type="module" src="/src/main.js"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

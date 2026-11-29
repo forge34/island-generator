@@ -7,7 +7,7 @@ import { HEIGHT_SCALE, WATER_OPACITY, WORLD_SIZE } from '../../renderers/three/c
 export function WaterPlane({ seaLevel }: { seaLevel: number }) {
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, seaLevel * HEIGHT_SCALE, 0]}>
-      <planeGeometry args={[WORLD_SIZE * 1.6, WORLD_SIZE * 1.6]} />
+      <planeGeometry args={[WORLD_SIZE * 8, WORLD_SIZE * 8]} />
       <meshStandardMaterial
         color="#2f6f95"
         transparent

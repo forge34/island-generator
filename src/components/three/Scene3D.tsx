@@ -26,24 +26,24 @@ export function Scene3D({ island }: { island: Island }) {
         fov: CAMERA_FOV,
         near: CAMERA_NEAR,
         far: CAMERA_FAR,
-        position: [WORLD_SIZE * 0.55, WORLD_SIZE * 0.5, WORLD_SIZE * 0.75],
+        position: [WORLD_SIZE * 0.46, WORLD_SIZE * 0.38, WORLD_SIZE * 0.64],
       }}
       gl={{ antialias: true }}
     >
-      <color attach="background" args={['#0b1220']} />
-      <fog attach="fog" args={['#0b1220', WORLD_SIZE * 1.2, WORLD_SIZE * 2.6]} />
+      <color attach="background" args={['#d3e2ec']} />
+      <fog attach="fog" args={['#d3e2ec', WORLD_SIZE * 1.5, WORLD_SIZE * 3.8]} />
 
       <Sky
-        sunPosition={[1, 0.35, 0.6]}
-        turbidity={6}
-        rayleigh={2}
+        sunPosition={[0.7, 0.3, 1]}
+        turbidity={3.5}
+        rayleigh={1.6}
         mieCoefficient={0.005}
         mieDirectionalG={0.8}
       />
-      <hemisphereLight args={['#cfe6ff', '#20303a', 0.9]} />
+      <hemisphereLight args={['#cfe6ff', '#20303a', 0.7]} />
       <directionalLight
         position={[WORLD_SIZE * 0.6, WORLD_SIZE * 0.9, WORLD_SIZE * 0.3]}
-        intensity={2.2}
+        intensity={2}
         color="#fff3e0"
       />
 

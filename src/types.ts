@@ -3,6 +3,9 @@ export type Seed = string | number;
 /** Square map resolutions the UI offers. */
 export type IslandSize = 256 | 512 | 1024;
 
+/** Which renderer the app is showing. */
+export type ViewMode = '2d' | '3d';
+
 export interface IslandParams {
   seed: Seed;
   size: IslandSize;

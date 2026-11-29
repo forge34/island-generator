@@ -1,14 +1,18 @@
-import { ISLAND_SIZES, type IslandSize } from '../types';
+import { ISLAND_SIZES, type IslandSize, type ViewMode } from '../types';
 import { StatusBar } from './StatusBar';
+import { ViewToggle } from './ViewToggle';
 
 interface ControlPanelProps {
   seed: string;
   size: IslandSize;
   seaLevel: number;
+  view: ViewMode;
   status: string;
+  canDownload: boolean;
   onSeedChange: (seed: string) => void;
   onSizeChange: (size: IslandSize) => void;
   onSeaLevelChange: (seaLevel: number) => void;
+  onViewChange: (view: ViewMode) => void;
   onRandomize: () => void;
   onGenerate: () => void;
   onDownload: () => void;
@@ -18,10 +22,13 @@ export function ControlPanel({
   seed,
   size,
   seaLevel,
+  view,
   status,
+  canDownload,
   onSeedChange,
   onSizeChange,
   onSeaLevelChange,
+  onViewChange,
   onRandomize,
   onGenerate,
   onDownload,
@@ -30,6 +37,8 @@ export function ControlPanel({
 
   return (
     <aside className="panel">
+      <ViewToggle view={view} onChange={onViewChange} />
+
       <label className="field">
         <span className="field-label">Seed</span>
         <div className="seed-row">
@@ -78,10 +87,19 @@ export function ControlPanel({
         <button type="button" className="primary" onClick={onGenerate}>
           Generate
         </button>
-        <button type="button" onClick={onDownload}>
+        <button
+          type="button"
+          onClick={onDownload}
+          disabled={!canDownload}
+          title={canDownload ? undefined : 'PNG export is available in the 2D view'}
+        >
           Download PNG
         </button>
       </div>
+
+      {view === '3d' && (
+        <p className="hint">Orbit: drag · Pan: WASD · Zoom: scroll</p>
+      )}
 
       <StatusBar text={status} />
     </aside>

@@ -79,6 +79,9 @@ export function buildTerrainGeometry(
   const count = position.count;
   const colors = new Float32Array(count * 3);
 
+  // Palette colours are sRGB; three expects vertex colours in linear space.
+  const scratch = new THREE.Color();
+
   for (let i = 0; i < count; i++) {
     const x = position.getX(i);
     const z = position.getZ(i);
@@ -86,10 +89,12 @@ export function buildTerrainGeometry(
     position.setY(i, height * heightScale);
 
     const [r, g, b] = terrainColor(height, island.seaLevel);
+    scratch.setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
+
     const offset = i * 3;
-    colors[offset] = r / 255;
-    colors[offset + 1] = g / 255;
-    colors[offset + 2] = b / 255;
+    colors[offset] = scratch.r;
+    colors[offset + 1] = scratch.g;
+    colors[offset + 2] = scratch.b;
   }
 
   position.needsUpdate = true;

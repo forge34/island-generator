@@ -1,21 +1,36 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { ControlPanel } from './components/ControlPanel';
 import { IslandCanvas } from './components/IslandCanvas';
 import { readHash, writeHash } from './hooks/useHashState';
 import { useIsland } from './hooks/useIsland';
 import { randomSeedString } from './terrain/noise';
-import { DEFAULT_PARAMS, DEFAULT_SEED, type IslandSize } from './types';
+import { DEFAULT_PARAMS, DEFAULT_SEED, type IslandSize, type ViewMode } from './types';
+
+// Three.js is only downloaded when the 3D view is first opened.
+const Scene3D = lazy(() =>
+  import('./components/three/Scene3D').then((module) => ({ default: module.Scene3D })),
+);
 
 const SEED_DEBOUNCE_MS = 250;
 
 export function App() {
-  const initial = useMemo(() => readHash() ?? DEFAULT_PARAMS, []);
+  const initialHash = useMemo(() => readHash(), []);
+  const initial = initialHash?.params ?? DEFAULT_PARAMS;
 
   // The input is immediate; the committed seed trails it while typing.
   const [seedInput, setSeedInput] = useState(() => String(initial.seed));
   const [seed, setSeed] = useState(() => String(initial.seed));
   const [size, setSize] = useState<IslandSize>(initial.size);
   const [seaLevel, setSeaLevel] = useState(initial.seaLevel);
+  const [view, setView] = useState<ViewMode>(initialHash?.view ?? '2d');
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -43,8 +58,8 @@ export function App() {
   const { island, generationMs } = useIsland(params);
 
   useEffect(() => {
-    writeHash(params);
-  }, [params]);
+    writeHash(params, view);
+  }, [params, view]);
 
   const handleRandomize = useCallback(() => {
     const next = randomSeedString();
@@ -81,16 +96,27 @@ export function App() {
           seed={seedInput}
           size={size}
           seaLevel={seaLevel}
+          view={view}
           status={status}
+          canDownload={view === '2d'}
           onSeedChange={setSeedInput}
           onSizeChange={setSize}
           onSeaLevelChange={setSeaLevel}
+          onViewChange={setView}
           onRandomize={handleRandomize}
           onGenerate={commitSeed}
           onDownload={handleDownload}
         />
-        <figure className="canvas-wrap">
-          <IslandCanvas island={island} canvasRef={canvasRef} />
+        <figure className={`canvas-wrap${view === '3d' ? ' is-3d' : ''}`}>
+          {view === '2d' ? (
+            <IslandCanvas island={island} canvasRef={canvasRef} />
+          ) : (
+            <div className="viewport">
+              <Suspense fallback={<div className="viewport-loading">Loading 3D…</div>}>
+                <Scene3D island={island} />
+              </Suspense>
+            </div>
+          )}
         </figure>
       </section>
     </main>

@@ -13,153 +13,116 @@
       <mxGeometry x="40" y="80" width="1240" height="110" as="geometry"/>
     </mxCell>
     <mxCell id="n_island" value="Island object&lt;br&gt;heights: Float32Array" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#B45309;fontColor=#0F172A;fontSize=11;fontStyle=1;" vertex="1" parent="L1">
-      <mxGeometry x="60" y="38" width="260" height="58" as="geometry"/>
+      <mxGeometry x="40" y="36" width="200" height="58" as="geometry"/>
     </mxCell>
-    <mxCell id="n_quality" value="Quality preset&lt;br&gt;low / medium / high" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#B45309;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L1">
-      <mxGeometry x="450" y="38" width="240" height="58" as="geometry"/>
+    <mxCell id="n_quality" value="Quality preset&lt;br&gt;segments / counts / DPR" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#B45309;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L1">
+      <mxGeometry x="520" y="36" width="200" height="58" as="geometry"/>
     </mxCell>
     <mxCell id="n_input" value="User camera input&lt;br&gt;drag / wheel / WASD" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#6D28D9;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L1">
-      <mxGeometry x="810" y="38" width="260" height="58" as="geometry"/>
+      <mxGeometry x="760" y="36" width="200" height="58" as="geometry"/>
     </mxCell>
 
     <mxCell id="L2" value="Pure helpers — framework-free TypeScript" style="swimlane;startSize=26;html=1;rounded=1;fillColor=#F8FAFC;strokeColor=#94A3B8;fontColor=#0F172A;fontSize=12;fontStyle=1;" vertex="1" parent="1">
       <mxGeometry x="40" y="210" width="1240" height="160" as="geometry"/>
     </mxCell>
     <mxCell id="n_terrain" value="terrain.ts&lt;br&gt;sampleHeight, buildTerrainGeometry" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D4ED8;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L2">
-      <mxGeometry x="40" y="44" width="220" height="70" as="geometry"/>
+      <mxGeometry x="40" y="44" width="200" height="70" as="geometry"/>
     </mxCell>
     <mxCell id="n_biomes" value="biomes.ts&lt;br&gt;height, slope, moisture" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D4ED8;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L2">
-      <mxGeometry x="290" y="44" width="200" height="70" as="geometry"/>
+      <mxGeometry x="280" y="44" width="200" height="70" as="geometry"/>
     </mxCell>
     <mxCell id="n_scatter" value="scatter.ts&lt;br&gt;seeded tree / rock transforms" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D4ED8;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L2">
-      <mxGeometry x="520" y="44" width="230" height="70" as="geometry"/>
+      <mxGeometry x="520" y="44" width="200" height="70" as="geometry"/>
     </mxCell>
     <mxCell id="n_props" value="propGeometry.ts&lt;br&gt;merged tree / rock meshes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D4ED8;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L2">
-      <mxGeometry x="780" y="44" width="210" height="70" as="geometry"/>
+      <mxGeometry x="760" y="44" width="200" height="70" as="geometry"/>
     </mxCell>
-    <mxCell id="n_textures" value="heightTexture.ts + textures.ts&lt;br&gt;depth map, ripple normals" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D4ED8;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L2">
-      <mxGeometry x="1020" y="44" width="200" height="70" as="geometry"/>
+    <mxCell id="n_textures" value="heightTexture + textures&lt;br&gt;depth map, ripple normals" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D4ED8;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L2">
+      <mxGeometry x="1000" y="44" width="200" height="70" as="geometry"/>
     </mxCell>
 
     <mxCell id="L3" value="R3F scene components" style="swimlane;startSize=26;html=1;rounded=1;fillColor=#F8FAFC;strokeColor=#94A3B8;fontColor=#0F172A;fontSize=12;fontStyle=1;" vertex="1" parent="1">
-      <mxGeometry x="40" y="390" width="1240" height="170" as="geometry"/>
+      <mxGeometry x="40" y="390" width="1240" height="250" as="geometry"/>
     </mxCell>
-    <mxCell id="n_scene" value="Scene3D&lt;br&gt;Canvas + quality wiring" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#047857;fontColor=#0F172A;fontSize=11;fontStyle=1;" vertex="1" parent="L3">
-      <mxGeometry x="35" y="46" width="160" height="74" as="geometry"/>
+    <mxCell id="n_scene" value="Scene3D&lt;br&gt;mounts all components" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#047857;fontColor=#0F172A;fontSize=11;fontStyle=1;" vertex="1" parent="L3">
+      <mxGeometry x="40" y="36" width="200" height="66" as="geometry"/>
     </mxCell>
     <mxCell id="n_mesh" value="TerrainMesh" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#047857;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L3">
-      <mxGeometry x="225" y="46" width="140" height="74" as="geometry"/>
+      <mxGeometry x="280" y="36" width="200" height="66" as="geometry"/>
     </mxCell>
     <mxCell id="n_veg" value="Vegetation&lt;br&gt;instanced trees" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#047857;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L3">
-      <mxGeometry x="395" y="46" width="150" height="74" as="geometry"/>
+      <mxGeometry x="520" y="36" width="200" height="66" as="geometry"/>
     </mxCell>
-    <mxCell id="n_rocks" value="Rocks&lt;br&gt;instanced" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#047857;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L3">
-      <mxGeometry x="575" y="46" width="130" height="74" as="geometry"/>
+    <mxCell id="n_rocks" value="Rocks&lt;br&gt;instanced rocks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#047857;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L3">
+      <mxGeometry x="760" y="36" width="200" height="66" as="geometry"/>
     </mxCell>
     <mxCell id="n_water" value="Water&lt;br&gt;shader material" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#047857;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L3">
-      <mxGeometry x="735" y="46" width="150" height="74" as="geometry"/>
+      <mxGeometry x="1000" y="36" width="200" height="66" as="geometry"/>
     </mxCell>
-    <mxCell id="n_light" value="Lighting&lt;br&gt;sun, shadows, IBL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#047857;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L3">
-      <mxGeometry x="915" y="46" width="145" height="74" as="geometry"/>
+    <mxCell id="n_light" value="Lighting&lt;br&gt;sun, shadows, sky IBL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#047857;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L3">
+      <mxGeometry x="520" y="138" width="200" height="66" as="geometry"/>
     </mxCell>
-    <mxCell id="n_rig" value="CameraRig&lt;br&gt;WASD pan" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#047857;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L3">
-      <mxGeometry x="1090" y="46" width="130" height="74" as="geometry"/>
+    <mxCell id="n_rig" value="CameraRig&lt;br&gt;WASD pan + orbit" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#047857;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L3">
+      <mxGeometry x="280" y="138" width="200" height="66" as="geometry"/>
     </mxCell>
 
     <mxCell id="L4" value="Effects &amp; output" style="swimlane;startSize=26;html=1;rounded=1;fillColor=#F8FAFC;strokeColor=#94A3B8;fontColor=#0F172A;fontSize=12;fontStyle=1;" vertex="1" parent="1">
-      <mxGeometry x="40" y="580" width="1240" height="130" as="geometry"/>
+      <mxGeometry x="40" y="660" width="1240" height="140" as="geometry"/>
     </mxCell>
     <mxCell id="n_postfx" value="PostFX&lt;br&gt;SSAO, bloom, SMAA, vignette" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#047857;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L4">
-      <mxGeometry x="400" y="40" width="260" height="68" as="geometry"/>
+      <mxGeometry x="760" y="40" width="200" height="70" as="geometry"/>
     </mxCell>
     <mxCell id="n_webgl" value="WebGL canvas&lt;br&gt;final rendered island" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#6D28D9;fontColor=#0F172A;fontSize=11;fontStyle=1;" vertex="1" parent="L4">
-      <mxGeometry x="820" y="40" width="260" height="68" as="geometry"/>
+      <mxGeometry x="1000" y="40" width="200" height="70" as="geometry"/>
     </mxCell>
 
     <mxCell id="L5" value="Legend" style="swimlane;startSize=26;html=1;rounded=1;fillColor=#F8FAFC;strokeColor=#94A3B8;fontColor=#0F172A;fontSize=12;fontStyle=1;" vertex="1" parent="1">
-      <mxGeometry x="40" y="730" width="1240" height="90" as="geometry"/>
+      <mxGeometry x="40" y="820" width="1240" height="80" as="geometry"/>
     </mxCell>
     <mxCell id="lg1" value="Pure helper" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D4ED8;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L5">
-      <mxGeometry x="40" y="36" width="180" height="34" as="geometry"/>
+      <mxGeometry x="40" y="32" width="180" height="34" as="geometry"/>
     </mxCell>
     <mxCell id="lg2" value="Scene component" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#047857;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L5">
-      <mxGeometry x="280" y="36" width="180" height="34" as="geometry"/>
+      <mxGeometry x="280" y="32" width="180" height="34" as="geometry"/>
     </mxCell>
     <mxCell id="lg3" value="Shared data / state" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#B45309;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L5">
-      <mxGeometry x="520" y="36" width="180" height="34" as="geometry"/>
+      <mxGeometry x="520" y="32" width="180" height="34" as="geometry"/>
     </mxCell>
     <mxCell id="lg4" value="External / output" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#6D28D9;fontColor=#0F172A;fontSize=11;" vertex="1" parent="L5">
-      <mxGeometry x="760" y="36" width="180" height="34" as="geometry"/>
+      <mxGeometry x="760" y="32" width="180" height="34" as="geometry"/>
     </mxCell>
 
     <mxCell id="e1" value="heights" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_island" target="n_terrain" parent="1">
       <mxGeometry relative="1" as="geometry"/>
     </mxCell>
-    <mxCell id="e2" value="seed + heights" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_island" target="n_biomes" parent="1">
+    <mxCell id="e2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_island" target="n_biomes" parent="1">
       <mxGeometry relative="1" as="geometry"/>
     </mxCell>
-    <mxCell id="e3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_island" target="n_scatter" parent="1">
+    <mxCell id="e3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;" edge="1" source="n_biomes" target="n_scatter" parent="L2">
       <mxGeometry relative="1" as="geometry"/>
     </mxCell>
-    <mxCell id="e4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_island" target="n_textures" parent="1">
+    <mxCell id="e4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;" edge="1" source="n_terrain" target="n_mesh" parent="1">
       <mxGeometry relative="1" as="geometry"/>
     </mxCell>
-    <mxCell id="e5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_quality" target="n_scene" parent="1">
+    <mxCell id="e5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;" edge="1" source="n_scatter" target="n_veg" parent="1">
       <mxGeometry relative="1" as="geometry"/>
     </mxCell>
-    <mxCell id="e6" value="drag / WASD" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_input" target="n_rig" parent="1">
+    <mxCell id="e6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;" edge="1" source="n_props" target="n_rocks" parent="1">
       <mxGeometry relative="1" as="geometry"/>
     </mxCell>
-    <mxCell id="e7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_biomes" target="n_scatter" parent="L2">
+    <mxCell id="e7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;" edge="1" source="n_textures" target="n_water" parent="1">
       <mxGeometry relative="1" as="geometry"/>
     </mxCell>
-    <mxCell id="e8" value="BufferGeometry" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_terrain" target="n_mesh" parent="1">
+    <mxCell id="e8" value="mounts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_scene" target="n_mesh" parent="L3">
       <mxGeometry relative="1" as="geometry"/>
     </mxCell>
-    <mxCell id="e9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_scatter" target="n_veg" parent="1">
+    <mxCell id="e9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;" edge="1" source="n_light" target="n_postfx" parent="1">
       <mxGeometry relative="1" as="geometry"/>
     </mxCell>
-    <mxCell id="e10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_scatter" target="n_rocks" parent="1">
+    
+    <mxCell id="e11" value="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_postfx" target="n_webgl" parent="L4">
       <mxGeometry relative="1" as="geometry"/>
     </mxCell>
-    <mxCell id="e11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_props" target="n_veg" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="e12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_props" target="n_rocks" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="e13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_textures" target="n_water" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="e14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_scene" target="n_mesh" parent="L3">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="e15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_scene" target="n_veg" parent="L3">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="e16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_scene" target="n_rocks" parent="L3">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="e17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_scene" target="n_water" parent="L3">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="e18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_scene" target="n_light" parent="L3">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="e19" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_scene" target="n_rig" parent="L3">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="e20" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_scene" target="n_postfx" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="e21" value="shadows + IBL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_light" target="n_webgl" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="e22" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_water" target="n_webgl" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="e23" value="post-processed frame" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_postfx" target="n_webgl" parent="L4">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
+<mxCell id="e12" value="water pass" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#475569;endArrow=block;endFill=1;defaultLabelBackgroundColor=#FFFFFF;" edge="1" source="n_water" target="n_webgl" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
   </root>
 </mxGraphModel>

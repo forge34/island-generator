@@ -31,6 +31,15 @@ const LAND_STOPS: readonly Stop[] = [
   { t: 1.0, c: [250, 250, 252] }, // peak
 ];
 
+// Below the waterline the 3D view shows the seabed through translucent water,
+// so deep areas read darker and shallows turn sandy.
+const SEABED_STOPS: readonly Stop[] = [
+  { t: 0.0, c: [26, 34, 44] }, // deep
+  { t: 0.5, c: [58, 72, 66] }, // shelf
+  { t: 0.85, c: [120, 120, 96] }, // shallows
+  { t: 1.0, c: [198, 186, 142] }, // sand
+];
+
 function mix(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
@@ -63,4 +72,10 @@ export function colorForHeight(height: number, seaLevel: number): RGB {
     return sampleStops(WATER_STOPS, height / level);
   }
   return sampleStops(LAND_STOPS, (height - level) / (1 - level));
+}
+
+/** Colour for terrain below the waterline, seen through translucent water. */
+export function seabedColor(height: number, seaLevel: number): RGB {
+  const level = seaLevel > 0 ? seaLevel : 0.5;
+  return sampleStops(SEABED_STOPS, height / level);
 }

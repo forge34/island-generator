@@ -8,6 +8,7 @@ import {
   WORLD_SIZE,
 } from '../../renderers/three/constants';
 import type { Island } from '../../types';
+import { CameraRig } from './CameraRig';
 import { TerrainMesh } from './TerrainMesh';
 import { WaterPlane } from './WaterPlane';
 
@@ -58,6 +59,7 @@ export function Scene3D({ island }: { island: Island }) {
         maxDistance={WORLD_SIZE * 1.6}
         maxPolarAngle={Math.PI * 0.48}
       />
+      <CameraRig />
     </Canvas>
   );
 }
